@@ -4,7 +4,7 @@
 const entries={
 'モード':'Mode','変換前のモード':'Mode before transformation','変換後のモード':'Mode after transformation',
 'イオニア（長調）':'Ionian (major)','ドリアン':'Dorian','フリギア':'Phrygian','リディア':'Lydian','ミクソリディア':'Mixolydian','エオリアン（短調）':'Aeolian (minor)','ロクリア':'Locrian',
-'未対応の組み合わせは選択できません。同じモード同士では変形しません。':'Unsupported pairs are unavailable. Matching modes apply no warping.',
+'最短経路でモードを変換します。同じモード同士では変形しません。':'Modes use the shortest transformation path. Matching modes apply no warping.',
 
 '境界付近の振幅が大きい転調先を探す':'Find a target with high boundary amplitudes',
 '境界付近の振幅が小さい転調先を探す':'Find a target with low boundary amplitudes',

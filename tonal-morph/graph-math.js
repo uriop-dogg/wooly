@@ -1,8 +1,8 @@
 (function(root){
 'use strict';
 function stages(settings){return settings.stages||[{f0:settings.f0,before:settings.before,after:settings.after,translationMode:settings.translationMode}];}
-function pull(f,settings){for(const s of stages(settings).slice().reverse())f=root.TonalMorph.sourceFrequency(f,s.f0,s.before,s.after,s.translationMode);return f;}
-function forward(f,settings){for(const s of stages(settings))f=root.TonalMorph.sourceFrequency(f,s.f0,s.after,s.before,s.translationMode);return f;}
+function pull(f,settings){if(settings.stages)return root.SimpleMorph.sourceFrequency(f,settings.stages);for(const s of stages(settings).slice().reverse())f=root.TonalMorph.sourceFrequency(f,s.f0,s.before,s.after,s.translationMode);return f;}
+function forward(f,settings){if(settings.stages)return root.SimpleMorph.forwardFrequency(f,settings.stages);for(const s of stages(settings))f=root.TonalMorph.sourceFrequency(f,s.f0,s.after,s.before,s.translationMode);return f;}
 function sample(magnitude,f,sr,n){const bin=f*n/sr;if(!Number.isFinite(bin)||bin<1||bin>magnitude.length-1)return 0;const k=Math.floor(bin),r=bin-k;return magnitude[k]*(1-r)+magnitude[Math.min(k+1,magnitude.length-1)]*r;}
 function distribution(magnitude,sr,n,settings,{a4=440,octave=null,points=2400}={}){
  const df=sr/n,nyquist=sr/2,min=Math.floor(Math.log2(df/a4))+4,max=Math.floor(Math.log2(nyquist/a4))+4;

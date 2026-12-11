@@ -5,7 +5,7 @@ const frac=x=>x-Math.floor(x);
 function score(mag,sr,n,stage,tau){
  const df=sr/n,nyquist=sr/2,first=Math.ceil(Math.log2(df/stage.f0))+1,last=Math.floor(Math.log2(nyquist/stage.f0))-1;
  const after={...stage.after,tau};let sum=0,count=0;
- for(let o=first;o<=last;o++)for(let cents=-10;cents<=10;cents++){if(cents===0)continue;const f=stage.f0*2**(o+cents/1200),source=root.TonalMorph.sourceFrequency(f,stage.f0,stage.before,after,'cyclic'),bin=source/df;
+ for(let o=first;o<=last;o++)for(let cents=-10;cents<=10;cents++){if(cents===0)continue;const f=stage.f0*2**(o+cents/1200),source=root.SimpleMorph.sourceFrequency(f,[{...stage,after}]),bin=source/df;
  if(bin<1||bin>mag.length-1)continue;const k=Math.floor(bin),r=bin-k;sum+=mag[k]*(1-r)+mag[Math.min(k+1,mag.length-1)]*r;count++;}
  return count?sum/count:Infinity;
 }
