@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict');require('../morph.js');require('../simple-morph.js');
+let supported=0;
+for(const a of SimpleMorph.modes)for(const b of SimpleMorph.modes){const p=SimpleMorph.modePair(a,b);const expected=a===b||(a==='ionian'&&['aeolian','phrygian'].includes(b))||(b==='ionian'&&['aeolian','phrygian'].includes(a));assert.equal(!!p,expected);if(!p)continue;supported++;if(a===b)assert.equal(p.deformation,'none');else {assert.equal(p.deformation,[a,b].includes('aeolian')?'1':'2');assert.equal(p.direction,a==='ionian'?'forward':'reverse');}const settings={reference:7,target:2,negative:true,translationMode:'natural',...p};assert.ok(SimpleMorph.sourceBins(4096,48000,SimpleMorph.compile(settings)).every(Number.isFinite));}
+assert.equal(supported,11);assert.equal(SimpleMorph.modePair('invalid','ionian'),null);console.log('PASS all 49 mode pairs, 11 supported mappings, finite conversion bins');

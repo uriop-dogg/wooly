@@ -27,10 +27,12 @@ document.querySelectorAll('input[type=number]').forEach(el=>el.addEventListener(
 sync();
 
 let view='simple';
-function simpleSettings(){return {reference:+$('simple-reference').value,target:+$('simple-target').value,targetCents:+$('simple-target-cents').value,deformation:$('simple-deformation').value,direction:$('simple-direction').value,negative:$('simple-negative').checked,tuning:+$('simple-tuning').value,cents:+$('simple-cents').value,translationMode:$('simple-translation').value};}
+function simpleSettings(){return {reference:+$('simple-reference').value,target:+$('simple-target').value,targetCents:+$('simple-target-cents').value,...SimpleMorph.modePair($('simple-mode-before').value,$('simple-mode-after').value),negative:$('simple-negative').checked,tuning:+$('simple-tuning').value,cents:+$('simple-cents').value,translationMode:$('simple-translation').value};}
 names.forEach((name,i)=>{for(const id of ['simple-reference','simple-target'])$(id).add(new Option(name,i));});
-function paintSimple(){const type=$('simple-deformation').value,select=$('simple-direction');select.disabled=!!worker||type==='none';select.options[0].textContent=type==='2'?'長調 → フリギア':'長調 → 短調';select.options[1].textContent=type==='2'?'フリギア → 長調':'短調 → 長調';}
-$('simple-deformation').onchange=()=>paintSimple();
+const modeLabels=['イオニア（長調）','ドリアン','フリギア','リディア','ミクソリディア','エオリアン（短調）','ロクリア'];
+for(const id of ['simple-mode-before','simple-mode-after'])SimpleMorph.modes.forEach((mode,i)=>$(id).add(new Option(uiText(modeLabels[i]),mode)));
+function paintSimple(busy=!!worker){const before=$('simple-mode-before'),after=$('simple-mode-after');before.disabled=after.disabled=busy;for(const option of after.options)option.disabled=!SimpleMorph.modePair(before.value,option.value);if(!SimpleMorph.modePair(before.value,after.value))after.value=before.value;}
+$('simple-mode-before').onchange=()=>paintSimple();
 function activateView(next){if(worker)return;view=next;if(window.closeGraph)window.closeGraph();for(const name of ['simple','detail']){const selected=name===view;$(name+'Panel').hidden=!selected;$(name+'Tab').setAttribute('aria-selected',String(selected));$(name+'Tab').tabIndex=selected?0:-1;}$('activeSettings').textContent=(view==='simple'?'シンプル':'詳細')+'の設定で変換';}
 for(const name of ['simple','detail']){$(name+'Tab').onclick=()=>activateView(name);$(name+'Tab').onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'simple':e.key==='End'?'detail':view==='simple'?'detail':'simple';activateView(next);$(next+'Tab').focus();}};}
 function conversionSettings(){if(view==='simple')return {stages:SimpleMorph.compile(simpleSettings())};return {f0:f0(),translationMode:$('translationMode').value,before:{...states[0]},after:{...states[1]}};}

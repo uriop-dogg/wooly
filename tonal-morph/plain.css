@@ -61,3 +61,7 @@ footer{justify-content:flex-end}footer nav{flex-wrap:wrap;row-gap:8px}
 .graph-options .graph-tonic-cents{flex-wrap:wrap}.graph-options #graphTonicCents{width:95px}.graph-tonic-cents .validation-message{flex-basis:100%;margin-top:0}
 
 .graph-options .graph-sigma{flex-wrap:wrap}.graph-options #graphSigma{width:85px}.graph-sigma .validation-message{flex-basis:100%;margin-top:0}
+
+.boundary-helper{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:10px}.boundary-helper button{font-size:12px;min-height:30px}.boundary-helper p{font-size:11px;line-height:1.5;flex-basis:100%;color:#555}
+
+.mode-hint{font-size:11px;color:#555;margin-top:7px;line-height:1.5}.mode-pair select{width:200px}@media(max-width:600px){.question-row:nth-child(2) .answer-row.mode-pair{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);align-items:end;gap:7px}.mode-pair>span{align-self:center;padding-top:18px}}

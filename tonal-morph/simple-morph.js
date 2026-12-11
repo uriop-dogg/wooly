@@ -24,5 +24,15 @@ function sourceBins(n,sr,stages){
  for(const s of stages){root.TonalMorph.validate(s.before);root.TonalMorph.validate(s.after);if(!(s.f0>0&&Number.isFinite(s.f0))||!['cyclic','natural'].includes(s.translationMode))throw Error('Invalid stage');}
  return Float64Array.from({length:n/2+1},(_,k)=>{const bin=sourceFrequency(k*sr/n,stages)*n/sr;return Number.isFinite(bin)?bin:n/2+1;});
 }
-root.SimpleMorph={compile,sourceFrequency,sourceBins};
+const modes=['ionian','dorian','phrygian','lydian','mixolydian','aeolian','locrian'];
+function modePair(before,after){
+ if(!modes.includes(before)||!modes.includes(after))return null;
+ if(before===after)return {deformation:'none',direction:'forward'};
+ if(before==='ionian'&&after==='aeolian')return {deformation:'1',direction:'forward'};
+ if(before==='aeolian'&&after==='ionian')return {deformation:'1',direction:'reverse'};
+ if(before==='ionian'&&after==='phrygian')return {deformation:'2',direction:'forward'};
+ if(before==='phrygian'&&after==='ionian')return {deformation:'2',direction:'reverse'};
+ return null;
+}
+root.SimpleMorph={compile,sourceFrequency,sourceBins,modePair,modes};
 })(typeof self!=='undefined'?self:globalThis);

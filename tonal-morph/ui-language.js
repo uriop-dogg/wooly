@@ -2,6 +2,17 @@
 (function(root){
 'use strict';
 const entries={
+'モード':'Mode','変換前のモード':'Mode before transformation','変換後のモード':'Mode after transformation',
+'イオニア（長調）':'Ionian (major)','ドリアン':'Dorian','フリギア':'Phrygian','リディア':'Lydian','ミクソリディア':'Mixolydian','エオリアン（短調）':'Aeolian (minor)','ロクリア':'Locrian',
+'未対応の組み合わせは選択できません。同じモード同士では変形しません。':'Unsupported pairs are unavailable. Matching modes apply no warping.',
+
+'境界付近の振幅が大きい転調先を探す':'Find a target with high boundary amplitudes',
+'境界付近の振幅が小さい転調先を探す':'Find a target with low boundary amplitudes',
+'音声を読み込み、反転と区間内循環を選ぶと使えます。':'Load audio and enable reflection with within-octave rotation to use this helper.',
+'境界付近の振幅を解析しています…':'Analyzing amplitudes near octave boundaries…',
+'探索を停止しました。':'Search stopped.',
+'探索できませんでした。音声を短くしてお試しください。':'Search failed. Try a shorter audio file.',
+
 '転調・モード奏法・ネガティブハーモニーの音声変換':'Audio transformation for transposition, modes, and negative harmony',
 'コーヒーカップ':'Coffee cup','音声ファイルを選択':'Choose an audio file','または、ここにドラッグ＆ドロップ':'or drag and drop it here','MP3 / WAV / M4A など':'MP3 / WAV / M4A and more','ファイル未選択':'No file selected','聴き比べる音声':'Audio comparison','元音声':'Original','変換後':'After','元音声を保存':'Save original','変換後を保存':'Save converted audio','再生':'Play','▶ 再生':'▶ Play','一時停止':'Pause','Ⅱ 一時停止':'Ⅱ Pause','再生位置':'Playback position','音量':'Volume','音声を読み込むと再生できます。':'Load an audio file to play it.',
 '設定方法':'Settings mode','シンプル':'Simple','詳細':'Advanced','シンプルの設定で変換':'Using Simple settings','詳細の設定で変換':'Using Advanced settings','オクターブ基準':'Octave reference','チューニング (Hz)':'Tuning (Hz)','音名':'Note','セント値ずれ':'Cents offset','伸縮変形':'Pitch-coordinate warping','伸縮変形の種類':'Warp type','伸縮変形の方向':'Warp direction','変形なし':'No warping','変形1':'Warp 1','変形2':'Warp 2','長調 → 短調':'Major → Minor','短調 → 長調':'Minor → Major','長調 → フリギア':'Major → Phrygian','フリギア → 長調':'Phrygian → Major','転調先':'Transposition target','転調先の音名':'Target note','転調先のセント値ずれ':'Target cents offset','転調方式':'Transposition mode','移調方式':'Transposition mode','区間内循環':'Within-octave rotation','自然な移調':'Natural transposition','ネガティブハーモニー':'Negative harmony','反転させる':'Apply reflection','基本設定':'Basic settings','τ・ιは0〜1。1は0に戻ります。':'τ and ι: 0–1; 1 wraps to 0.','τ・ιは0〜1。1は0と同じ位置です。':'τ and ι: 0–1; 1 is the same position as 0.','τ：負の値・1を超える値も入力できます。':'τ also accepts negative values and values above 1.',
@@ -13,6 +24,11 @@ const entries={
 for(const [side,label] of [['変換前','Before'],['変換後','After']])for(const [key,jp,en] of [['V','歪み','Warp'],['σ','反転','Reflection'],['τ','調位置','Tonal position'],['ι','転回係数','Inversion coefficient']])entries[`${side} ${key} ${jp}`]=`${label}: ${key} ${en}`;
 function translate(value){const text=String(value),trim=text.trim();if(Object.hasOwn(entries,trim))return text.replace(trim,entries[trim]);
  let m;
+ if((m=trim.match(/^高振幅候補：(.*) cent に設定しました。(?: 境界付近の平均振幅：(.*)% 増加（推定）。)?$/)))return 'High-amplitude target set to '+m[1]+' cents.'+(m[2]===undefined?'':' Mean amplitude near boundaries increased by '+m[2]+'% (estimate).');
+
+ if(trim.startsWith('探索できませんでした：'))return 'Search failed: '+translate(trim.slice('探索できませんでした：'.length));
+ if((m=trim.match(/^転調先を (.+) \/ (.+) cent に設定しました。境界付近の平均振幅：(.+)% 減少（推定）。$/)))return 'Target set to '+m[1]+' / '+m[2]+' cents. Mean amplitude near boundaries reduced by '+m[3]+'% (estimate).';
+
  if((m=trim.match(/^(.+)〜(.+)の範囲で入力してください。$/)))return `Enter a value between ${m[1]} and ${m[2]}.`;
  if((m=trim.match(/^基準周波数 (.+) Hz$/)))return `Reference frequency: ${m[1]} Hz`;
  if((m=trim.match(/^処理用メモリの目安：約 (\d+) MB ＋ブラウザ・読込音声。窓長や反復回数が大きいほど時間がかかります。$/)))return `Estimated processing memory: ${m[1]} MB, plus the browser and loaded audio. Larger windows or more iterations take longer.`;
