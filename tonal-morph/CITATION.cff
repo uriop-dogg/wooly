@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite the Japanese theory and technical report. Version 0.1.0 is a release-preparation draft."
+type: software
+license: MIT
+title: "Tonal Morph"
+version: "0.1.0"
+authors:
+  - name: "Wooly"
+repository-code: "https://github.com/uriop-dogg/wooly"
+preferred-citation:
+  type: report
+  license: CC-BY-4.0
+  title: "Tonal Morph: パラメータ化された指数的音名座標による転調・モード奏法・ネガティブハーモニーの音声変換"
+  authors:
+    - name: "Wooly"
+  version: "0.1.0"
+  year: 2026
+  languages:
+    - ja
+  notes: "公開準備稿。正式公開日、Release URL、DOIは未確定。"

@@ -1,0 +1,18 @@
+{
+  "appVersion": "0.1.0",
+  "reportVersion": "0.1.0",
+  "status": "release-preparation",
+  "preparedDate": "2026-12-12",
+  "repository": "https://github.com/uriop-dogg/wooly",
+  "applicationUrl": null,
+  "commit": null,
+  "publishedDate": null,
+  "releaseUrl": null,
+  "doi": null,
+  "codeLicense": "MIT",
+  "documentLicense": "CC-BY-4.0",
+  "reportLanguages": {
+    "ja": "0.1.0",
+    "en": null
+  }
+}

@@ -1,0 +1,61 @@
+
+agla-test.cjs
+PASS AGLA four windows, determinism, finite output, silence, hop limits, stereo scale and WAV
+
+boundary-test.cjs
+PASS boundary search: known valley, improvement, all warps/directions, target round trip, flat/silent spectra, natural-mode guard
+PASS high search: known peak, increases boundary amplitude, all warps, mode validation
+
+detail-input-test.cjs
+PASS detail numeric limits, strict parsing, note spellings, reference offsets, natural mode
+
+fgla-test.cjs
+PASS momentum=0; first iteration; FGLA determinism, finite output, stereo scale, four windows x64 and silence
+
+gaussian-test.cjs
+PASS Gaussian: cents width, symmetry, circular boundary, truncated boundary, constant/silence, mass, input preservation
+
+graph-test.cjs
+PASS graph identity, octave slice, equal-octave amplitude mean, transposition, log scale, reference forward map
+
+mode-test.cjs
+{ worstRMSE: 2.5013156864448667, maxNote: 6.2584328705106 }
+PASS 49 mode pairs, shortest paths, fixed octaves, forward/inverse, reflection and both transposition modes
+PASS composed-mode graph and boundary search
+
+morph-test.cjs
+{
+  "inverseCases": 19026,
+  "maxCircularError": 4.440892098500626e-16,
+  "legacyMapping": "exact at every bin in four FFT sizes",
+  "waveformCompatibility": "exact: GLA, FGLA, AGLA",
+  "result": "PASS"
+}
+PASS extended V range ±16: inverse and finite audio output
+
+natural-test.cjs
+PASS natural transposition: octave crossings, signed values, general inverse, DC, extreme finite bins
+PASS natural audio peak: 320 Hz; expected 320
+PASS natural audio peak: 1280 Hz; expected 1280
+
+self-test.cjs
+PASS FFT round trip
+PASS Correct c-r mapping, octave preservation and involution
+PASS 64 iteration mono, finite samples and deterministic seed
+PASS Stereo scale / shared gain / PCM WAV
+PASS Silence and very short input at all FFT sizes
+PASS All window sizes with 64 iterations on non-silent mono
+
+simple-controls-test.cjs
+PASS 3456 combinations: scale sets, inverse, tuning, finite bins
+
+simple-test.cjs
+PASS 3456 combinations: scale sets, inverse, tuning, finite bins
+
+spectrum-test.cjs
+PASS full-interval FFT vs independent direct DFT; opposite-phase stereo does not cancel
+
+tone-test.cjs
+PASS full engine spectral peak: source 640 Hz, expected 614.4 Hz, actual dominant bin 614 Hz
+
+PASS 14 test files
