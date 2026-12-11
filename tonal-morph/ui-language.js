@@ -5,7 +5,7 @@ const entries={
 'ライセンス':'Licenses',
 '理論・技術報告書':'Theory and Technical Report (Japanese)',
 'PDF版':'PDF (Japanese)',
-'Build: 未確定（公開準備版）':'Build: pending (release preparation)',
+'公開日：2026-12-12':'Published: 2026-12-12',
 'モード':'Mode','変換前のモード':'Mode before transformation','変換後のモード':'Mode after transformation',
 'イオニア（長調）':'Ionian (major)','ドリアン':'Dorian','フリギア':'Phrygian','リディア':'Lydian','ミクソリディア':'Mixolydian','エオリアン（短調）':'Aeolian (minor)','ロクリア':'Locrian',
 '最短経路でモードを変換します。同じモード同士では変形しません。':'Modes use the shortest transformation path. Matching modes apply no warping.',

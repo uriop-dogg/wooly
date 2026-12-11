@@ -5,7 +5,7 @@ author: "Wooly"
 date: "2026-12-12"
 lang: "ja-JP"
 version: "0.1.0"
-document-status: "公開準備稿"
+document-status: "公開版"
 license-code: "MIT"
 license-documentation: "CC BY 4.0"
 ---
@@ -15,9 +15,9 @@ license-documentation: "CC BY 4.0"
 ## パラメータ化された指数的音名座標による転調・モード奏法・ネガティブハーモニーの音声変換
 
 **理論・技術報告書**  
-**文書版：0.1.0（公開準備稿）**  
+**文書版：0.1.0（公開版）**  
 **著者：Wooly**  
-**作成日：2026年12月12日**
+**公開日：2026年12月12日**
 
 ---
 
@@ -27,8 +27,8 @@ license-documentation: "CC BY 4.0"
 |---|---|
 | 文書の位置づけ | 理論提案、数値実験、現行アプリ実装仕様を統合した更新型の技術報告書 |
 | 対象 | Tonal Morphの利用者、音楽理論研究者、音響信号処理・音楽情報処理の開発者 |
-| 対応アプリ | Tonal Morph prototype、2026年12月12日確認版 |
-| アプリ配布物SHA-256 | `e936b414a2ebdc74149a07d6e7fe3ba3c7060ca3f9242f3a32f7bc1afc21df00` |
+| 対応アプリ | Tonal Morph v0.1.0（2026年12月12日公開） |
+| 研究時の検証対象ZIP SHA-256 | `e936b414a2ebdc74149a07d6e7fe3ba3c7060ca3f9242f3a32f7bc1afc21df00` |
 | 実装状態 | シンプル画面は最短経路による七モード変換、転調、一般化された音名円環反転に対応 |
 | 文書の更新方針 | 理論、実装、数値検証、聴感的評価の変更を区別して版を更新する |
 | ライセンス | ソースコード：MIT License／本報告書・著者作成図版：CC BY 4.0 |
@@ -37,7 +37,7 @@ license-documentation: "CC BY 4.0"
 
 Copyright © 2026 Wooly.
 
-- Tonal Morphのソースコードは、リポジトリ直下の `LICENSE` に記載する **MIT License** により提供する。
+- Tonal Morphのソースコードは、アプリフォルダの `LICENSE` に記載する **MIT License** により提供する。
 - 本報告書の本文およびWoolyが作成した独自図版は、特記がない限り **Creative Commons Attribution 4.0 International（CC BY 4.0）** により提供する。再利用時は、著者名、作品名、ライセンスへのリンクを示し、改変した場合はその旨を表示する。
 - 第三者ライブラリ、フォント、引用資料、第三者が権利を持つ画像・音声などには、それぞれのライセンスまたは権利条件が適用される。本ライセンス表示は、それらについてWoolyが保有しない権利を許諾するものではない。
 - 利用者がアプリへ入力する音声、およびその音声に基づく変換出力は、ソースコードや本報告書のライセンス対象には含めない。その利用には、入力素材に関する著作権その他の権利条件が別途適用される。
@@ -1120,7 +1120,7 @@ Ionian↔AeolianとIonian↔Phrygianの二つの高精度写像を、局所基�
 - 自動テスト結果
 - 試聴例に用いた入力条件
 
-本報告書が確認したプロトタイプの主要ファイルは、次のハッシュを持つ。受領したZIPにはGitメタデータが含まれていなかったため、公開版ではこれらを正式なコミットIDへ置き換える。
+本報告書が確認したプロトタイプの主要ファイルは、次のハッシュを持つ。公開版の成果物ハッシュは同梱のSHA256SUMS.txtを参照する。
 
 | ファイル | SHA-256 |
 |---|---|
@@ -1300,7 +1300,7 @@ Wooly. Tonal Morph: パラメータ化された指数的音名座標による
 Version 0.1.0, 2026.
 ```
 
-GitHub ReleaseまたはZenodo DOIを公開した後は、URLまたはDOIを追記する。
+Web版：https://uriop-dogg.github.io/wooly/tonal-morph/theory/index.html
 
 ---
 
@@ -1367,15 +1367,14 @@ d(a,b)=1200\left(\{a-b+1/2\}-1/2\right)
 
 ---
 
-## 付録C：公開版で確定する項目
+## 付録C：公開情報
 
-次の項目は、GitHub公開作業時に開発側で確定し、本文冒頭と `CITATION.cff` へ反映する。
+- 公開日：2026年12月12日
+- アプリ版・報告書版：0.1.0
+- リポジトリ：https://github.com/uriop-dogg/wooly
+- 公開アプリ：https://uriop-dogg.github.io/wooly/tonal-morph/
+- ソースコード：MIT License
+- 報告書・Wooly作成の独自図版：CC BY 4.0
+- 報告書は日本語版。アプリは日本語・英語に対応。
 
-- 正式なリポジトリURL
-- アプリ版番号
-- 対応GitコミットID
-- 公開日
-- ライセンスファイルと各画面・文書の表示位置
-- PDFのSHA-256
-- DOIまたはRelease URL
-- 日本語版と英語版の対応関係
+PDF自身のSHA-256は、自己参照を避けて同梱のSHA256SUMS.txtおよび版・公開情報ページに記録する。固定された配布版の対応コミットはGitHubのタグ・Releaseに記録する。ReleaseおよびDOIは本書の公開時点では作成していない。

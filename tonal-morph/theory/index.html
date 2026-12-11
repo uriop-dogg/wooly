@@ -1,9 +1,9 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tonal Morph 理論・技術報告書 v0.1.0</title><link rel="stylesheet" href="report.css"></head><body><main><nav><a href="../index.html">アプリへ</a><a href="../licenses.html">ライセンス</a><a href="./Tonal_Morph_Theory_and_Technical_Report_JA.pdf">PDF版</a><a href="https://github.com/uriop-dogg/wooly/blob/main/tonal-morph/theory/Tonal_Morph_Theory_and_Technical_Report_JA.md">Markdown原本</a><a href="../release-info.html">版・公開情報</a><a href="https://github.com/uriop-dogg/wooly">GitHub</a></nav><p class="notice">公開準備版。日本語Markdown原本の本文は変更していません。公開情報の未確定事項と原稿の修正記録は<a href="../release-info.html">版・公開情報</a>に掲載しています。英語版報告書は未作成です。</p><details><summary>目次</summary><div class="toc"><a href="#section-2">パラメータ化された指数的音名座標による転調・モード奏法・ネガティブハーモニーの音声変換</a><a href="#section-3">文書情報</a><a href="#section-5">1. 本報告書の中心的な主張</a><a href="#section-6">2. 連続音名とオクターブ円周</a><a href="#section-10">3. 発見の出発点：<img class="inline-equation" src="./figures/math-090.svg" alt="M" style="width:1.189em;height:0.7725em">座標と<img class="inline-equation" src="./figures/math-091.svg" alt="m" style="width:0.993em;height:0.5125em">座標</a><a href="#section-14">4. 指数変形音名座標</a><a href="#section-20">5. 転調と一般化されたネガティブハーモニー</a><a href="#section-24">6. モード奏法を生む二つの基本写像</a><a href="#section-29">7. 循環的モード変換法</a><a href="#section-38">8. 円周写像を実周波数へ持ち上げる</a><a href="#section-42">9. 音声スペクトルの変形</a><a href="#section-47">10. 位相推定と波形再構成</a><a href="#section-52">11. 現行アプリの操作モデル</a><a href="#section-57">12. 検証結果</a><a href="#section-62">13. 本方式の意味と新規性の核</a><a href="#section-68">14. 解釈上の範囲</a><a href="#section-69">15. 再現可能性のための現行仕様</a><a href="#section-70">16. 実装用の最小擬似コード</a><a href="#section-73">17. 今後の研究</a><a href="#section-77">18. 図版制作仕様</a><a href="#section-78">19. 用語集</a><a href="#section-79">20. 参考文献</a><a href="#section-80">21. 推奨する引用情報</a><a href="#section-81">22. 更新履歴</a><a href="#section-83">付録A：音階誤差の定義</a><a href="#section-84">付録B：精度優先で遠回りが有利な11方向</a><a href="#section-85">付録C：公開版で確定する項目</a></div></details><article><h1 id="section-1">Tonal Morph</h1>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tonal Morph 理論・技術報告書 v0.1.0</title><link rel="stylesheet" href="report.css"></head><body><main><nav><a href="../index.html">アプリへ</a><a href="../licenses.html">ライセンス</a><a href="./Tonal_Morph_Theory_and_Technical_Report_JA.pdf">PDF版</a><a href="https://github.com/uriop-dogg/wooly/blob/main/tonal-morph/theory/Tonal_Morph_Theory_and_Technical_Report_JA.md">Markdown原本</a><a href="../release-info.html">版・公開情報</a><a href="https://github.com/uriop-dogg/wooly">GitHub</a></nav><p class="notice">文書版0.1.0 · 公開日：2026年12月12日 · 著者：Wooly。報告書・著者作成図版はCC BY 4.0。</p><details><summary>目次</summary><div class="toc"><a href="#section-2">パラメータ化された指数的音名座標による転調・モード奏法・ネガティブハーモニーの音声変換</a><a href="#section-3">文書情報</a><a href="#section-5">1. 本報告書の中心的な主張</a><a href="#section-6">2. 連続音名とオクターブ円周</a><a href="#section-10">3. 発見の出発点：<img class="inline-equation" src="./figures/math-090.svg" alt="M" style="width:1.189em;height:0.7725em">座標と<img class="inline-equation" src="./figures/math-091.svg" alt="m" style="width:0.993em;height:0.5125em">座標</a><a href="#section-14">4. 指数変形音名座標</a><a href="#section-20">5. 転調と一般化されたネガティブハーモニー</a><a href="#section-24">6. モード奏法を生む二つの基本写像</a><a href="#section-29">7. 循環的モード変換法</a><a href="#section-38">8. 円周写像を実周波数へ持ち上げる</a><a href="#section-42">9. 音声スペクトルの変形</a><a href="#section-47">10. 位相推定と波形再構成</a><a href="#section-52">11. 現行アプリの操作モデル</a><a href="#section-57">12. 検証結果</a><a href="#section-62">13. 本方式の意味と新規性の核</a><a href="#section-68">14. 解釈上の範囲</a><a href="#section-69">15. 再現可能性のための現行仕様</a><a href="#section-70">16. 実装用の最小擬似コード</a><a href="#section-73">17. 今後の研究</a><a href="#section-77">18. 図版制作仕様</a><a href="#section-78">19. 用語集</a><a href="#section-79">20. 参考文献</a><a href="#section-80">21. 推奨する引用情報</a><a href="#section-81">22. 更新履歴</a><a href="#section-83">付録A：音階誤差の定義</a><a href="#section-84">付録B：精度優先で遠回りが有利な11方向</a><a href="#section-85">付録C：公開情報</a></div></details><article><h1 id="section-1">Tonal Morph</h1>
 <h2 id="section-2">パラメータ化された指数的音名座標による転調・モード奏法・ネガティブハーモニーの音声変換</h2>
 <p><strong>理論・技術報告書</strong><br>
-<strong>文書版：0.1.0（公開準備稿）</strong><br>
+<strong>文書版：0.1.0（公開版）</strong><br>
 <strong>著者：Wooly</strong><br>
-<strong>作成日：2026年12月12日</strong></p>
+<strong>公開日：2026年12月12日</strong></p>
 <hr>
 <h2 id="section-3">文書情報</h2>
 <table>
@@ -24,10 +24,10 @@
 </tr>
 <tr>
 <td>対応アプリ</td>
-<td>Tonal Morph prototype、2026年12月12日確認版</td>
+<td>Tonal Morph v0.1.0（2026年12月12日公開）</td>
 </tr>
 <tr>
-<td>アプリ配布物SHA-256</td>
+<td>研究時の検証対象ZIP SHA-256</td>
 <td><code>e936b414a2ebdc74149a07d6e7fe3ba3c7060ca3f9242f3a32f7bc1afc21df00</code></td>
 </tr>
 <tr>
@@ -47,7 +47,7 @@
 <h3 id="section-4">ライセンス</h3>
 <p>Copyright © 2026 Wooly.</p>
 <ul>
-<li>Tonal Morphのソースコードは、リポジトリ直下の <code>LICENSE</code> に記載する <strong>MIT License</strong> により提供する。</li>
+<li>Tonal Morphのソースコードは、アプリフォルダの <code>LICENSE</code> に記載する <strong>MIT License</strong> により提供する。</li>
 <li>本報告書の本文およびWoolyが作成した独自図版は、特記がない限り <strong>Creative Commons Attribution 4.0 International（CC BY 4.0）</strong> により提供する。再利用時は、著者名、作品名、ライセンスへのリンクを示し、改変した場合はその旨を表示する。</li>
 <li>第三者ライブラリ、フォント、引用資料、第三者が権利を持つ画像・音声などには、それぞれのライセンスまたは権利条件が適用される。本ライセンス表示は、それらについてWoolyが保有しない権利を許諾するものではない。</li>
 <li>利用者がアプリへ入力する音声、およびその音声に基づく変換出力は、ソースコードや本報告書のライセンス対象には含めない。その利用には、入力素材に関する著作権その他の権利条件が別途適用される。</li>
@@ -1184,7 +1184,7 @@ X_{+1},\ X_0,\ X_{-1}
 <li>自動テスト結果</li>
 <li>試聴例に用いた入力条件</li>
 </ul>
-<p>本報告書が確認したプロトタイプの主要ファイルは、次のハッシュを持つ。受領したZIPにはGitメタデータが含まれていなかったため、公開版ではこれらを正式なコミットIDへ置き換える。</p>
+<p>本報告書が確認したプロトタイプの主要ファイルは、次のハッシュを持つ。公開版の成果物ハッシュは同梱のSHA256SUMS.txtを参照する。</p>
 <table>
 <thead>
 <tr>
@@ -1430,7 +1430,7 @@ const forwardEdges = [
 転調・モード奏法・ネガティブハーモニーの音声変換.
 Version 0.1.0, 2026.
 </code></pre>
-<p>GitHub ReleaseまたはZenodo DOIを公開した後は、URLまたはDOIを追記する。</p>
+<p>Web版：https://uriop-dogg.github.io/wooly/tonal-morph/theory/index.html</p>
 <hr>
 <h2 id="section-81">22. 更新履歴</h2>
 <h3 id="section-82">0.1.0 — 2026年12月12日</h3>
@@ -1558,16 +1558,15 @@ d(a,b)=1200\left(\{a-b+1/2\}-1/2\right)
 </tbody>
 </table>
 <hr>
-<h2 id="section-85">付録C：公開版で確定する項目</h2>
-<p>次の項目は、GitHub公開作業時に開発側で確定し、本文冒頭と <code>CITATION.cff</code> へ反映する。</p>
+<h2 id="section-85">付録C：公開情報</h2>
 <ul>
-<li>正式なリポジトリURL</li>
-<li>アプリ版番号</li>
-<li>対応GitコミットID</li>
-<li>公開日</li>
-<li>ライセンスファイルと各画面・文書の表示位置</li>
-<li>PDFのSHA-256</li>
-<li>DOIまたはRelease URL</li>
-<li>日本語版と英語版の対応関係</li>
+<li>公開日：2026年12月12日</li>
+<li>アプリ版・報告書版：0.1.0</li>
+<li>リポジトリ：https://github.com/uriop-dogg/wooly</li>
+<li>公開アプリ：https://uriop-dogg.github.io/wooly/tonal-morph/</li>
+<li>ソースコード：MIT License</li>
+<li>報告書・Wooly作成の独自図版：CC BY 4.0</li>
+<li>報告書は日本語版。アプリは日本語・英語に対応。</li>
 </ul>
+<p>PDF自身のSHA-256は、自己参照を避けて同梱のSHA256SUMS.txtおよび版・公開情報ページに記録する。固定された配布版の対応コミットはGitHubのタグ・Releaseに記録する。ReleaseおよびDOIは本書の公開時点では作成していない。</p>
 </article><nav><a href="../index.html">アプリへ</a><a href="../licenses.html">ライセンス</a><a href="./Tonal_Morph_Theory_and_Technical_Report_JA.pdf">PDF版</a><a href="https://github.com/uriop-dogg/wooly/blob/main/tonal-morph/theory/Tonal_Morph_Theory_and_Technical_Report_JA.md">Markdown原本</a><a href="../release-info.html">版・公開情報</a><a href="https://github.com/uriop-dogg/wooly">GitHub</a></nav></main></body></html>

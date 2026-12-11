@@ -59,7 +59,7 @@ class Diagram(Flowable):
             if i<len(self.labels)-1:c.line(220,y,220,y-14);c.line(220,y-14,217,y-10);c.line(220,y-14,223,y-10)
         if self.cycle:
             y=self.height-34-(len(self.labels)-1)*43+13;c.line(390,y,420,y);c.line(420,y,420,self.height-20);c.line(420,self.height-20,393,self.height-20);c.line(393,self.height-20,398,self.height-17);c.line(393,self.height-20,398,self.height-23)
-story=[Paragraph('公開準備版について',styles['H2JP']),Paragraph('日本語Markdown原本の本文は変更していません。公開日・コミットID等は未確定です。ソースコードはMIT、本報告書・Wooly作成の独自図版はCC BY 4.0です。第三者素材は各素材固有の条件に従い、入力音声と変換出力は両ライセンスの対象外です。英語版報告書は未作成です。',styles['BodyJP']),Paragraph('GitHub: <a href="https://github.com/uriop-dogg/wooly">https://github.com/uriop-dogg/wooly</a>',styles['BodyJP']),Spacer(1,12)]
+story=[]
 idx=0;listDepth=0;listStack=[];prefix=""
 while idx<len(tokens):
     t=tokens[idx];kind=t['type']
@@ -96,7 +96,7 @@ while idx<len(tokens):
         table=Table(rows,colWidths=widths,repeatRows=1,hAlign='LEFT');table.setStyle(TableStyle([('GRID',(0,0),(-1,-1),.35,colors.HexColor('#aaa')),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#f0f0f0')),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),6),('RIGHTPADDING',(0,0),(-1,-1),6),('TOPPADDING',(0,0),(-1,-1),6),('BOTTOMPADDING',(0,0),(-1,-1),6)]));story.extend([table,Spacer(1,12)])
     idx+=1
 def page(canvas,doc):
-    canvas.saveState();canvas.setFont('JP',8);canvas.setFillColor(colors.HexColor('#555'));canvas.drawString(48,815,'Tonal Morph — 理論・技術報告書 v0.1.0 / 公開準備稿');canvas.drawRightString(547,28,str(doc.page));canvas.restoreState()
+    canvas.saveState();canvas.setFont('JP',8);canvas.setFillColor(colors.HexColor('#555'));canvas.drawString(48,815,'Tonal Morph — 理論・技術報告書 v0.1.0 / 2026-12-12');canvas.drawRightString(547,28,str(doc.page));canvas.restoreState()
 out=root/'Tonal_Morph_Theory_and_Technical_Report_JA.pdf'
 pdf=SimpleDocTemplate(str(out),pagesize=A4,rightMargin=65,leftMargin=65,topMargin=48,bottomMargin=45,title='Tonal Morph 理論・技術報告書 v0.1.0',author='Wooly')
 pdf.build(story,onFirstPage=page,onLaterPages=page)

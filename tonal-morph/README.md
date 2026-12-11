@@ -1,62 +1,66 @@
-# Tonal Morph v0.1.0（公開準備版）
+# Tonal Morph
 
-転調・モード奏法・ネガティブハーモニーの音声変換。
+**転調・モード奏法・ネガティブハーモニーの音声変換**
 
-音声のSTFT振幅を連続音名座標に従って再配置し、Griffin–Lim系の位相推定で音声へ戻す静的Webアプリです。音符認識や再演奏を経由せず、曲調の変化を聴き比べられます。著者による聴感的評価と、体系的な聴取実験は区別しています。
+Tonal Morphは、音声ファイルを読み込み、転調・モード変更・ネガティブハーモニーによる曲調の変化を聴き比べられるWebアプリです。インストールやアカウント登録は不要です。
 
-## 利用と文書
+**[アプリを使う](https://uriop-dogg.github.io/wooly/tonal-morph/)** · [English](https://uriop-dogg.github.io/wooly/tonal-morph/en.html)
 
-- [公開アプリ](https://uriop-dogg.github.io/wooly/tonal-morph/)
-- [アプリ入口（同梱HTML）](index.html) / [English](en.html)
-- [GitHub](https://github.com/uriop-dogg/wooly)
-- [原理と使い方](help.html)
-- [理論・技術報告書 Web版](theory/index.html)
-- [日本語報告書PDF](theory/Tonal_Morph_Theory_and_Technical_Report_JA.pdf)
-- [編集可能なMarkdown原本](theory/Tonal_Morph_Theory_and_Technical_Report_JA.md)
-- [公開情報と原稿の確認事項](release-info.html)
+Version **0.1.0** · 公開日 **2026年12月12日** · 作者 **Wooly**
 
-報告書は日本語0.1.0のみです。アプリの日本語版・英語版は共通の計算処理を使用します。英語版アプリからの報告書リンクも日本語原稿へ移動します。
+## 基本的な使い方
 
-## 主な機能
+1. 音声ファイルを選択するか、入力欄へドラッグ＆ドロップします。
+2. 「シンプル」でオクターブ基準、変換前後のモード、転調先、ネガティブハーモニーを設定します。
+3. 「音声を変換」を押します。完了後は元音声と変換後を同じ再生位置で切り替えて聴けます。
+4. 「変換後を保存」からWAVファイルを保存します。
 
-- 7モード間を最短経路（最大3段）で変換。同一モードは恒等写像。
-- 局所基準変更は音名円周上だけで計算し、最初の固定オクターブ区間を維持。
-- モード変換 → 原点反転 → 転調。区間内循環と自然な移調を選択可能。
-- 詳細画面でV・σ・τ・ιを入力。
-- 元音声と変換後の再生切替、16-bit PCM WAV保存。
-- 全区間FFTに基づく予測グラフと境界振幅探索。
-- 初期設定：周期的Hann窓8192、ホップ2048、AGLA24回。
+「詳細」では4変数を直接指定でき、「グラフ」では設定した変換による音名分布の予測を確認できます。詳しくは[原理と使い方](https://uriop-dogg.github.io/wooly/tonal-morph/help.html)をご覧ください。
 
-入力位相とステレオ位相関係は保存しません。各チャンネルを独立処理し、ピークが−1 dBFSを超える場合のみ共通ゲインで減衰します。合成写像による振幅取得は一度だけで、ヤコビアン補正はありません。グラフは出力音声の再解析ではありません。
+長い音源、大きな窓長、多い反復回数ほど処理時間とメモリが必要です。対応する入力形式はブラウザによって異なります。
 
-## ローカル実行
+## 主な機能と技術的特徴
 
-このフォルダでNode.jsを使って実行します。依存パッケージは不要です。
+- 七つのモード間の変換、二種類の転調方式、音名円周上の反転。
+- 詳細画面でV（歪み）、σ（反転）、τ（調位置）、ι（転回係数）を指定。
+- 音符認識を経由せず、STFTの振幅を合成写像から一度だけ逆引きして再配置。
+- GLA・FGLA・AGLAで位相を推定。初期設定は窓長8192、ホップ2048、AGLA24回。
+- 元のチャンネル数を維持し、必要な場合だけ左右共通ゲインで減衰して16-bit PCM WAVを出力。
+- 日本語・英語の画面を用意。音声処理はブラウザ内で実行。
 
-    node tools/serve.cjs
+実際の編曲や再演奏を完全に再現する方式ではなく、曲調を聴感的に連想できる音声変換を目指しています。倍音構造と音色も変化し、入力の位相関係は保存しません。グラフは設定した写像による予測であり、変換後音声の再解析ではありません。
 
-表示された http://localhost:8766/ を開きます。file:// での直接起動はWeb Worker等の制限があるため使いません。公開時はこのフォルダの中身を静的配信します。サブディレクトリ配信に対応しています。
+## 理論・技術報告書
 
-## テスト
+- [Web版（日本語）](https://uriop-dogg.github.io/wooly/tonal-morph/theory/index.html)
+- [PDF版](https://uriop-dogg.github.io/wooly/tonal-morph/theory/Tonal_Morph_Theory_and_Technical_Report_JA.pdf)
+- [Markdown原本](theory/Tonal_Morph_Theory_and_Technical_Report_JA.md)
+- [版・公開情報](https://uriop-dogg.github.io/wooly/tonal-morph/release-info.html)
 
-    node tools/run-tests.cjs
-
-tests/*test.cjs を順次実行し、失敗時に非ゼロ終了します。音声ファイルの追加取得は不要です。今回のテスト結果は VALIDATION-RELEASE.txt を参照してください。
-
-## 報告書の生成
-
-Markdownが原本です。生成手順と依存関係は tools/report/README.md を参照してください。Web版は数式・図版を同梱し、CDNや実行時ライブラリ取得を必要としません。
+報告書は日本語版0.1.0を公開しています。英語版アプリも同じ計算処理を使用します。
 
 ## 引用
 
-Wooly. Tonal Morph: パラメータ化された指数的音名座標による転調・モード奏法・ネガティブハーモニーの音声変換. Version 0.1.0, 2026. 公開準備稿.
+Wooly. *Tonal Morph: パラメータ化された指数的音名座標による転調・モード奏法・ネガティブハーモニーの音声変換*. Version 0.1.0, 2026-12-12.
 
-[CITATION.cff](CITATION.cff) を使用できます。正式公開日・対応コミット・Release・DOIは未確定です。原稿の配布物ハッシュは研究側が確認した旧配布物の識別子として保持し、今回の成果物ハッシュは別のSHA256SUMS.txtで管理します。
+[CITATION.cff](CITATION.cff)に引用情報を収録しています。
 
 ## ライセンス
 
 ソースコードは[MIT License](LICENSE)、報告書とWooly作成の独自図版は[CC BY 4.0](LICENSE-DOCUMENTATION.md)です。第三者のライブラリ・フォント・素材には各素材固有のライセンスを適用します。入力音声と変換出力は、この二つのライセンスの対象外です。
 
-## 版管理
+## 開発・テスト
 
-アプリ0.1.0／報告書0.1.0の公開準備版です。この作業フォルダにはGitメタデータがないため、Buildは「未確定」と表示します。公開済みコミットを推測して設定していません。未確定情報は release-metadata.json にまとめています。
+リポジトリを取得し、tonal-morphフォルダでNode.jsを使って実行します。アプリの実行に追加パッケージは不要です。
+
+```sh
+node tools/serve.cjs
+```
+
+表示されたローカルURLをブラウザで開きます。Web Workerを使用するため、HTMLファイルを直接開くのではなくHTTPサーバー経由で起動してください。
+
+```sh
+node tools/run-tests.cjs
+```
+
+14本のテストで写像、モード経路、位相推定、WAV出力、グラフなどを確認します。[検証結果](VALIDATION-RELEASE.txt)、[報告書の生成手順](tools/report/README.md)、[変更履歴](CHANGELOG.md)、[開発記録](DEVELOPMENT_LOG.md)も参照できます。

@@ -1,12 +1,11 @@
 {
   "appVersion": "0.1.0",
   "reportVersion": "0.1.0",
-  "status": "release-preparation",
-  "preparedDate": "2026-12-12",
+  "status": "published",
   "repository": "https://github.com/uriop-dogg/wooly",
   "applicationUrl": "https://uriop-dogg.github.io/wooly/tonal-morph/",
   "commit": null,
-  "publishedDate": null,
+  "publishedDate": "2026-12-12",
   "releaseUrl": null,
   "doi": null,
   "codeLicense": "MIT",
@@ -16,5 +15,7 @@
     "en": null
   },
   "verifiedDeploymentCommit": "10995ed2f7a43e26ad3f564fb07c39e5f5dbd0eb",
-  "verifiedDeploymentDate": "2026-12-12"
+  "verifiedDeploymentDate": "2026-12-12",
+  "commitRecording": "The final source commit is recorded by the v0.1.0 Git tag and GitHub Release after upload.",
+  "releaseStatus": "not-created"
 }
