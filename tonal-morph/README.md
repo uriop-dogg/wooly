@@ -6,7 +6,7 @@
 
 ## 利用と文書
 
-- 公開アプリURL：未確定。GitHub Pagesの公開先確定後に追記します。
+- [公開アプリ](https://uriop-dogg.github.io/wooly/tonal-morph/)
 - [アプリ入口（同梱HTML）](index.html) / [English](en.html)
 - [GitHub](https://github.com/uriop-dogg/wooly)
 - [原理と使い方](help.html)
