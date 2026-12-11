@@ -4,7 +4,7 @@
 const entries={
 '技術ガイド':'Technical Guide',
 'チュートリアル':'Tutorial',
-'ライセンス':'Licenses',
+'ライセンス':'Licenses','関連リンク':'Related links','Woolyのホームページ':"Wooly’s homepage",'WoolyのX':'Wooly on X','WoolyのYouTube':'Wooly on YouTube',
 '理論・技術報告書':'Theory and Technical Report',
 'PDF版':'PDF',
 '公開日：2026-12-12':'Published: 2026-12-12',

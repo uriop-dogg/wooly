@@ -70,3 +70,17 @@ footer{justify-content:flex-end}footer nav{flex-wrap:wrap;row-gap:8px}
 
 .docs-nav{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 0;border-bottom:2px solid #111;margin-bottom:18px}
 
+
+/* Application footer: documentation, then author and social links. */
+.app-footer{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.app-footer .app-footer-nav{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px 20px;font-size:12px}
+.footer-docs,.footer-external,.footer-socials{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px}
+.footer-external{border-left:1px solid #999;padding-left:20px}
+.footer-socials{flex-wrap:nowrap;gap:6px}
+.app-footer a{display:inline-flex;align-items:center;min-height:32px}
+.app-footer a:hover{text-decoration:underline;color:#000}
+.app-footer a:focus-visible{outline:2px solid #111;outline-offset:3px}
+.app-footer .social-link{justify-content:center;width:32px;height:32px;color:#222}
+.social-link svg{width:19px;height:19px;fill:currentColor;display:block}
+.app-footer .version-info{margin-top:0;text-align:right}
+@media(max-width:600px){.app-footer .app-footer-nav{align-items:stretch;gap:8px}.footer-docs{justify-content:center;gap:4px 16px;width:100%}.footer-external{border-left:0;border-top:1px solid #bbb;padding:8px 0 0;justify-content:center;width:100%;gap:12px}.app-footer .version-info{text-align:center}}
