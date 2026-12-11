@@ -1,0 +1,1573 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tonal Morph 理論・技術報告書 v0.1.0</title><link rel="stylesheet" href="report.css"></head><body><main><nav><a href="../index.html">アプリへ</a><a href="../licenses.html">ライセンス</a><a href="./Tonal_Morph_Theory_and_Technical_Report_JA.pdf">PDF版</a><a href="./Tonal_Morph_Theory_and_Technical_Report_JA.md">Markdown原本</a><a href="../release-info.html">版・公開情報</a><a href="https://github.com/uriop-dogg/wooly">GitHub</a></nav><p class="notice">公開準備版。日本語Markdown原本の本文は変更していません。公開情報の未確定事項と原稿の修正記録は<a href="../release-info.html">版・公開情報</a>に掲載しています。英語版報告書は未作成です。</p><details><summary>目次</summary><div class="toc"><a href="#section-2">パラメータ化された指数的音名座標による転調・モード奏法・ネガティブハーモニーの音声変換</a><a href="#section-3">文書情報</a><a href="#section-5">1. 本報告書の中心的な主張</a><a href="#section-6">2. 連続音名とオクターブ円周</a><a href="#section-10">3. 発見の出発点：<img class="inline-equation" src="./figures/math-090.svg" alt="M" style="width:1.189em;height:0.7725em">座標と<img class="inline-equation" src="./figures/math-091.svg" alt="m" style="width:0.993em;height:0.5125em">座標</a><a href="#section-14">4. 指数変形音名座標</a><a href="#section-20">5. 転調と一般化されたネガティブハーモニー</a><a href="#section-24">6. モード奏法を生む二つの基本写像</a><a href="#section-29">7. 循環的モード変換法</a><a href="#section-38">8. 円周写像を実周波数へ持ち上げる</a><a href="#section-42">9. 音声スペクトルの変形</a><a href="#section-47">10. 位相推定と波形再構成</a><a href="#section-52">11. 現行アプリの操作モデル</a><a href="#section-57">12. 検証結果</a><a href="#section-62">13. 本方式の意味と新規性の核</a><a href="#section-68">14. 解釈上の範囲</a><a href="#section-69">15. 再現可能性のための現行仕様</a><a href="#section-70">16. 実装用の最小擬似コード</a><a href="#section-73">17. 今後の研究</a><a href="#section-77">18. 図版制作仕様</a><a href="#section-78">19. 用語集</a><a href="#section-79">20. 参考文献</a><a href="#section-80">21. 推奨する引用情報</a><a href="#section-81">22. 更新履歴</a><a href="#section-83">付録A：音階誤差の定義</a><a href="#section-84">付録B：精度優先で遠回りが有利な11方向</a><a href="#section-85">付録C：公開版で確定する項目</a></div></details><article><h1 id="section-1">Tonal Morph</h1>
+<h2 id="section-2">パラメータ化された指数的音名座標による転調・モード奏法・ネガティブハーモニーの音声変換</h2>
+<p><strong>理論・技術報告書</strong><br>
+<strong>文書版：0.1.0（公開準備稿）</strong><br>
+<strong>著者：Wooly</strong><br>
+<strong>作成日：2026年12月12日</strong></p>
+<hr>
+<h2 id="section-3">文書情報</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文書の位置づけ</td>
+<td>理論提案、数値実験、現行アプリ実装仕様を統合した更新型の技術報告書</td>
+</tr>
+<tr>
+<td>対象</td>
+<td>Tonal Morphの利用者、音楽理論研究者、音響信号処理・音楽情報処理の開発者</td>
+</tr>
+<tr>
+<td>対応アプリ</td>
+<td>Tonal Morph prototype、2026年12月12日確認版</td>
+</tr>
+<tr>
+<td>アプリ配布物SHA-256</td>
+<td><code>e936b414a2ebdc74149a07d6e7fe3ba3c7060ca3f9242f3a32f7bc1afc21df00</code></td>
+</tr>
+<tr>
+<td>実装状態</td>
+<td>シンプル画面は最短経路による七モード変換、転調、一般化された音名円環反転に対応</td>
+</tr>
+<tr>
+<td>文書の更新方針</td>
+<td>理論、実装、数値検証、聴感的評価の変更を区別して版を更新する</td>
+</tr>
+<tr>
+<td>ライセンス</td>
+<td>ソースコード：MIT License／本報告書・著者作成図版：CC BY 4.0</td>
+</tr>
+</tbody>
+</table>
+<h3 id="section-4">ライセンス</h3>
+<p>Copyright © 2026 Wooly.</p>
+<ul>
+<li>Tonal Morphのソースコードは、リポジトリ直下の <code>LICENSE</code> に記載する <strong>MIT License</strong> により提供する。</li>
+<li>本報告書の本文およびWoolyが作成した独自図版は、特記がない限り <strong>Creative Commons Attribution 4.0 International（CC BY 4.0）</strong> により提供する。再利用時は、著者名、作品名、ライセンスへのリンクを示し、改変した場合はその旨を表示する。</li>
+<li>第三者ライブラリ、フォント、引用資料、第三者が権利を持つ画像・音声などには、それぞれのライセンスまたは権利条件が適用される。本ライセンス表示は、それらについてWoolyが保有しない権利を許諾するものではない。</li>
+<li>利用者がアプリへ入力する音声、およびその音声に基づく変換出力は、ソースコードや本報告書のライセンス対象には含めない。その利用には、入力素材に関する著作権その他の権利条件が別途適用される。</li>
+</ul>
+<p>CC BY 4.0の正規URL：<a href="https://creativecommons.org/licenses/by/4.0/">https://creativecommons.org/licenses/by/4.0/</a></p>
+<blockquote>
+<p><strong>要旨</strong><br>
+Tonal Morphは、周波数を音符へ認識・置換する方式ではなく、音声の短時間フーリエ変換（STFT）振幅を、独自の連続音名座標に従って直接再配置する音声変換法である。本方式は、オクターブ等価な周波数を円周上の連続音名として扱い、その円周を指数関数から構成した少数のパラメータで変形する。変形後の振幅スペクトルから、Griffin–Lim系の位相推定によって再び音声を構成する。これにより、MIDIや楽譜への変換を経由せず、原音の時間構造をある程度保ちながら、転調、モード奏法、ネガティブハーモニーを聴感的に連想できる音声を生成する。</p>
+</blockquote>
+<hr>
+<h2 id="section-5">1. 本報告書の中心的な主張</h2>
+<p>Tonal Morphが提案するのは、音楽理論上の音名操作を、そのまま離散的な音符の置換規則として実行する方法ではない。提案の中心は、次の三段階を一つの方法として結びつけることである。</p>
+<ol>
+<li>周波数を、オクターブ等価性を持つ連続的な音名円周へ写す。</li>
+<li>音名円周を、指数的な密度を持つパラメータ化座標で連続的に変形する。</li>
+<li>その変形を音声のSTFT振幅へ直接適用し、位相推定によって波形へ戻す。</li>
+</ol>
+<p>この方法における「近似」は、単に12平均律の目標音から何cent離れているかだけを指さない。原曲を別の調やモードへ編曲し、演奏し直した音声と完全に一致することも意味しない。本報告書でいう<strong>聴感的近似</strong>とは、次の意味である。</p>
+<blockquote>
+<p>元音声の時間的特徴、発音、リズム、音色の一部を残しながら、変換先の調、モード、反転的な和声関係を十分に連想できる音声を、スペクトル変形として構成すること。</p>
+</blockquote>
+<p>著者は、複数の楽曲を用いた試聴を通じて、現行方式が単なる数値的デモではなく、利用者が実際に興味深い音楽体験を受け取れる水準の音声変換になっていると判断している。この判断は本研究の出発点であり、同時に、将来の統制された聴取実験とは区別される著者自身の経験的評価でもある。</p>
+<p>本方式の評価は、少なくとも次の三層に分ける必要がある。</p>
+<table>
+<thead>
+<tr>
+<th>評価層</th>
+<th>問う内容</th>
+<th>現段階の状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>音階点の数値精度</td>
+<td>変換後の音名集合が目標モードへ何centで近づくか</td>
+<td>全42方向の最短経路を数値検証済み</td>
+</tr>
+<tr>
+<td>振幅変換の実装精度</td>
+<td>定義した写像どおりにSTFT振幅が再配置されるか</td>
+<td>逆写像、補間、音声出力を自動テスト済み</td>
+</tr>
+<tr>
+<td>聴感的な成立</td>
+<td>曲調、モード感、反転感が音楽として知覚されるか</td>
+<td>著者による複数例の試聴で有望、体系的聴取実験は今後の課題</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="section-6">2. 連続音名とオクターブ円周</h2>
+<h3 id="section-7">2.1 対数周波数による音高表現</h3>
+<p>正の周波数 <img class="inline-equation" src="./figures/math-084.svg" alt="f" style="width:0.622em;height:1.0295em"> と基準周波数 <img class="inline-equation" src="./figures/math-085.svg" alt="f_0" style="width:1.048em;height:1.0295em"> に対し、対数周波数を</p>
+<p><img class="equation" src="./figures/math-001.svg" alt="
+x=\log_2\frac{f}{f_0}
+" style="width:5.8295em;height:2.57em"></p>
+<p>とする。周波数を2倍すると、</p>
+<p><img class="equation" src="./figures/math-002.svg" alt="
+\log_2\frac{2f}{f_0}=x+1
+" style="width:7.917500000000001em;height:2.57em"></p>
+<p>となる。したがって、オクターブ差を同一視した音名位置は、小数部分</p>
+<p><img class="equation" src="./figures/math-003.svg" alt="
+h=\{x\}=x-\lfloor x\rfloor\in[0,1)
+" style="width:12.9em;height:1.131em"></p>
+<p>で表せる。本報告書ではこれを<strong>連続音名</strong>または<strong>連続ピッチクラス</strong>と呼ぶ。</p>
+<p>この円周表現自体は、音高の高さと、オクターブ内で反復する音の種類を分けて考える音響心理学上のピッチ・クロマの考え方と整合する。Shepardは、相対音高判断の円環性を実験的に示し、知覚的ピッチを単純な直線だけで表すことの不十分さを論じている。ただし、本研究の具体的な指数座標と音声変換法は、ここで定義する独自の構成である。</p>
+<h3 id="section-8">2.2 本報告書における「音名」</h3>
+<p>ここでいう音名は、クラシック音楽理論上の綴りや機能和声上の役割に限定されない。C、C♯/D♭、Dなどの名称は、連続量 <img class="inline-equation" src="./figures/math-086.svg" alt="h" style="width:0.6515em;height:0.7975em"> 上の12平均律位置を示すための<strong>離散的な表示ラベル</strong>として用いる。</p>
+<p>したがって、本方式では次の対象を同じ枠内で扱える。</p>
+<ul>
+<li>A4が440 Hzではないチューニング</li>
+<li>12平均律音からの小数cent単位のずれ</li>
+<li>純正律比</li>
+<li>微分音</li>
+<li>12平均律の音名の間にある連続的な音高位置</li>
+</ul>
+<p>たとえば、基準音に対する周波数比 <img class="inline-equation" src="./figures/math-087.svg" alt="r" style="width:0.51em;height:0.5125em"> の音名位置は</p>
+<p><img class="equation" src="./figures/math-004.svg" alt="
+h=\{\log_2 r\}
+" style="width:5.9295em;height:1.131em"></p>
+<p>である。このとき、基準音から円周上を上向きに測ったcent位置は</p>
+<p><img class="equation" src="./figures/math-005.svg" alt="
+c_{\mathrm{ref}}=1200h\qquad (0\le c_{\mathrm{ref}}&lt;1200)
+" style="width:16.51em;height:1.131em"></p>
+<p>である。これは<strong>基準音からの位置</strong>であって、最寄りの12平均律音からの偏差そのものではない。最寄りの12平均律音の番号を</p>
+<p><img class="equation" src="./figures/math-006.svg" alt="
+q=\left\lfloor 12h+\frac12\right\rfloor\pmod {12}
+" style="width:13.4215em;height:2.714em"></p>
+<p>と定めると、その音からの符号付き偏差は、たとえば</p>
+<p><img class="equation" src="./figures/math-007.svg" alt="
+\delta_{\mathrm{12EDO}}
+=1200\left(\left\{h-\frac q{12}+\frac12\right\}-\frac12\right)
+" style="width:19.0515em;height:2.714em"></p>
+<p>で表せる。通常は <img class="inline-equation" src="./figures/math-088.svg" alt="-50\le\delta_{\mathrm{12EDO}}&lt;50" style="width:9.334em;height:0.9985000000000002em"> centとなる。ちょうど中間の50 cent位置では、上式は上側の音へ丸める規則を採用している。</p>
+<h3 id="section-9">2.3 円周と実周波数の区別</h3>
+<p>連続音名 <img class="inline-equation" src="./figures/math-089.svg" alt="h" style="width:0.6515em;height:0.7975em"> は円周上の位置であり、実周波数そのものではない。実周波数へ戻すには、整数のオクターブ番号</p>
+<p><img class="equation" src="./figures/math-008.svg" alt="
+n=\left\lfloor\log_2\frac{f}{f_0}\right\rfloor
+" style="width:7.18em;height:2.714em"></p>
+<p>と組み合わせ、</p>
+<p><img class="equation" src="./figures/math-009.svg" alt="
+f=f_0\,2^{n+h}
+" style="width:5.5905em;height:1.254em"></p>
+<p>とする必要がある。本研究では、<strong>円周上の写像</strong>と、<strong>その写像をどのオクターブ番号へ持ち上げるかという実装規則</strong>を区別する。この区別は、区間内循環、自然な移調、モード変換の固定オクターブ処理を理解するうえで重要である。</p>
+<hr>
+<h2 id="section-10">3. 発見の出発点：<img class="inline-equation" src="./figures/math-090.svg" alt="M" style="width:1.189em;height:0.7725em">座標と<img class="inline-equation" src="./figures/math-091.svg" alt="m" style="width:0.993em;height:0.5125em">座標</h2>
+<h3 id="section-11">3.1 周波数比に戻る音名座標</h3>
+<p>通常の連続音名 <img class="inline-equation" src="./figures/math-092.svg" alt="h" style="width:0.6515em;height:0.7975em"> は対数周波数上で等間隔である。一方、次の二つの関数を考える。</p>
+<p><img class="equation" src="./figures/math-010.svg" alt="
+M(h)=2^h-1
+" style="width:7.298em;height:1.305em"></p>
+<p><img class="equation" src="./figures/math-011.svg" alt="
+m(h)=2\left(1-2^{-h}\right)
+" style="width:9.515em;height:1.4175em"></p>
+<p>どちらも</p>
+<p><img class="equation" src="./figures/math-012.svg" alt="
+M(0)=m(0)=0,\qquad M(1)=m(1)=1
+" style="width:20.078em;height:1.131em"></p>
+<p>を満たす単調増加関数である。<img class="inline-equation" src="./figures/math-093.svg" alt="M" style="width:1.189em;height:0.7725em">は対数によって均された音名位置を、周波数比に近い形へ戻す。<img class="inline-equation" src="./figures/math-094.svg" alt="m" style="width:0.993em;height:0.5125em">はその反転側に対応する。</p>
+<h3 id="section-12">3.2 等分が有理比を生む</h3>
+<p><img class="inline-equation" src="./figures/math-095.svg" alt="M" style="width:1.189em;height:0.7725em">座標を <img class="inline-equation" src="./figures/math-096.svg" alt="n" style="width:0.6785em;height:0.5125em"> 等分し、</p>
+<p><img class="equation" src="./figures/math-013.svg" alt="
+M(h_k)=\frac{k}{n}
+" style="width:5.916em;height:2.338em"></p>
+<p>とすると、</p>
+<p><img class="equation" src="./figures/math-014.svg" alt="
+2^{h_k}=1+\frac{k}{n}
+" style="width:6.115em;height:2.338em"></p>
+<p>となる。つまり、座標上の等分点がそのまま低次の有理周波数比になる。</p>
+<p>同様に、</p>
+<p><img class="equation" src="./figures/math-015.svg" alt="
+m(h_k)=\frac{k}{n}
+" style="width:5.7205em;height:2.338em"></p>
+<p>からは、</p>
+<p><img class="equation" src="./figures/math-016.svg" alt="
+2^{h_k}=\frac{2n}{2n-k}
+" style="width:6.703999999999999em;height:2.387em"></p>
+<p>を得る。</p>
+<p>代表例を示す。</p>
+<table>
+<thead>
+<tr>
+<th>座標</th>
+<th style="text-align:right">等分数</th>
+<th>1オクターブ内の比（終点2を含む）</th>
+<th>音楽的な見え方の例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img class="inline-equation" src="./figures/math-097.svg" alt="M" style="width:1.189em;height:0.7725em"></td>
+<td style="text-align:right">3</td>
+<td><img class="inline-equation" src="./figures/math-098.svg" alt="1,\,4/3,\,5/3,\,2" style="width:6.600499999999999em;height:1.131em"></td>
+<td>長三和音の転回形に相当する配置</td>
+</tr>
+<tr>
+<td><img class="inline-equation" src="./figures/math-099.svg" alt="m" style="width:0.993em;height:0.5125em"></td>
+<td style="text-align:right">3</td>
+<td><img class="inline-equation" src="./figures/math-100.svg" alt="1,\,6/5,\,3/2,\,2" style="width:6.600499999999999em;height:1.131em"></td>
+<td>短三和音</td>
+</tr>
+<tr>
+<td><img class="inline-equation" src="./figures/math-101.svg" alt="M" style="width:1.189em;height:0.7725em"></td>
+<td style="text-align:right">4</td>
+<td><img class="inline-equation" src="./figures/math-102.svg" alt="1,\,5/4,\,3/2,\,7/4,\,2" style="width:8.9895em;height:1.131em"></td>
+<td>自然7度を含む長三和音系の四音和音</td>
+</tr>
+<tr>
+<td><img class="inline-equation" src="./figures/math-103.svg" alt="m" style="width:0.993em;height:0.5125em"></td>
+<td style="text-align:right">4</td>
+<td><img class="inline-equation" src="./figures/math-104.svg" alt="1,\,8/7,\,4/3,\,8/5,\,2" style="width:8.9895em;height:1.131em"></td>
+<td>上記を円環反転した側の配置</td>
+</tr>
+</tbody>
+</table>
+<p>この現象がTonal Morphの発想の起点である。平均律では「オクターブの等分」は対数周波数 <img class="inline-equation" src="./figures/math-105.svg" alt="h" style="width:0.6515em;height:0.7975em"> の等分を意味する。しかし、座標そのものを変えると、純正律的な有理比の和音が「等分」として現れる。</p>
+<h3 id="section-13">3.3 <img class="inline-equation" src="./figures/math-106.svg" alt="M" style="width:1.189em;height:0.7725em">、<img class="inline-equation" src="./figures/math-107.svg" alt="h" style="width:0.6515em;height:0.7975em">、<img class="inline-equation" src="./figures/math-108.svg" alt="m" style="width:0.993em;height:0.5125em">を一つの族にする</h3>
+<p><img class="inline-equation" src="./figures/math-109.svg" alt="M" style="width:1.189em;height:0.7725em">と<img class="inline-equation" src="./figures/math-110.svg" alt="m" style="width:0.993em;height:0.5125em">は、次節で定義する指数関数族の特別な場合として統一できる。</p>
+<p><img class="equation" src="./figures/math-017.svg" alt="
+X_{+1}=M,\qquad X_0=h,\qquad X_{-1}=m
+" style="width:18.4265em;height:1.0205em"></p>
+<p>この統一によって、純正律的な和音を生む座標から出発しながら、長短の間およびその外側を連続的に探索できるようになる。</p>
+<hr>
+<h2 id="section-14">4. 指数変形音名座標</h2>
+<h3 id="section-15">4.1 基本指数写像</h3>
+<p>実数パラメータ <img class="inline-equation" src="./figures/math-111.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"> に対し、区間 <img class="inline-equation" src="./figures/math-112.svg" alt="[0,1]" style="width:2.263em;height:1.131em"> 上の関数を</p>
+<p><img class="equation" src="./figures/math-018.svg" alt="
+X_V(x)=
+\begin{cases}
+\dfrac{2^{Vx}-1}{2^V-1}, &amp; V\neq0,\\[8pt]
+x, &amp; V=0
+\end{cases}
+" style="width:14.5695em;height:4.905em"></p>
+<p>と定義する。その逆関数は</p>
+<p><img class="equation" src="./figures/math-019.svg" alt="
+I_V(y)=
+\begin{cases}
+\dfrac{\log_2\!\left(1+(2^V-1)y\right)}{V}, &amp; V\neq0,\\[8pt]
+y, &amp; V=0
+\end{cases}
+" style="width:19.9385em;height:4.94em"></p>
+<p>である。</p>
+<p><img class="inline-equation" src="./figures/math-113.svg" alt="V\neq0" style="width:2.944em;height:1.053em">のとき、</p>
+<p><img class="equation" src="./figures/math-020.svg" alt="
+X_V'(x)=\frac{V\ln2\,2^{Vx}}{2^V-1}>0
+" style="width:11.9305em;height:2.6425em"></p>
+<p>であるため、<img class="inline-equation" src="./figures/math-114.svg" alt="X_V" style="width:1.6454999999999997em;height:0.96em">は単調増加し、逆行しない。端点では常に</p>
+<p><img class="equation" src="./figures/math-021.svg" alt="
+X_V(0)=0,\qquad X_V(1)=1
+" style="width:13.0965em;height:1.131em"></p>
+<p>が成立する。</p>
+<h3 id="section-16">4.2 Harmonic Value <img class="inline-equation" src="./figures/math-115.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"></h3>
+<p><img class="inline-equation" src="./figures/math-116.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em">は指数的な音名密度の方向と強さを表す。本研究ではこれを<strong>Harmonic Value</strong>と呼ぶ。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right"><img class="inline-equation" src="./figures/math-117.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"></th>
+<th>座標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-118.svg" alt="+1" style="width:1.4455em;height:0.8459999999999999em"></td>
+<td><img class="inline-equation" src="./figures/math-119.svg" alt="M(h)=2^h-1" style="width:7.298em;height:1.2485em"></td>
+</tr>
+<tr>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-120.svg" alt="0" style="width:0.5655em;height:0.7785em"></td>
+<td>通常の対数音名 <img class="inline-equation" src="./figures/math-121.svg" alt="h" style="width:0.6515em;height:0.7975em"></td>
+</tr>
+<tr>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-122.svg" alt="-1" style="width:1.4455em;height:0.8459999999999999em"></td>
+<td><img class="inline-equation" src="./figures/math-123.svg" alt="m(h)=2(1-2^{-h})" style="width:9.17em;height:1.2485em"></td>
+</tr>
+</tbody>
+</table>
+<p>ただし、<img class="inline-equation" src="./figures/math-124.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em">を無制限に増加させたとき、音楽的な「明るさ」が単調に増えるとは主張しない。<img class="inline-equation" src="./figures/math-125.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em">は色彩的な長短感を含む変形軸として有用だが、心理的明度そのものではない。実際、モード変換の最適化では ±4を超える値も現れる。現行アプリの詳細画面は <img class="inline-equation" src="./figures/math-126.svg" alt="-16\le V\le16" style="width:7.0295000000000005em;height:0.9285em"> を許容する。</p>
+<h3 id="section-17">4.3 接続位置 ι を持つ実数直線上のリフト</h3>
+<p>ι（イオタ）を、指数密度の接続位置を回転させるパラメータとする。実数 <img class="inline-equation" src="./figures/math-127.svg" alt="u" style="width:0.647em;height:0.5125em"> に対して</p>
+<p><img class="equation" src="./figures/math-022.svg" alt="
+L_{V,\iota}(u)
+=
+\lfloor u-\iota\rfloor
++X_V\!\left(\{u-\iota\}\right)
+" style="width:15.9255em;height:1.1735em"></p>
+<p>を定義する。その逆リフトは</p>
+<p><img class="equation" src="./figures/math-023.svg" alt="
+Q_{V,\iota}(y)
+=
+\iota+\lfloor y\rfloor
++I_V\!\left(\{y\}\right)
+" style="width:13.549000000000001em;height:1.1735em"></p>
+<p>である。</p>
+<p><img class="inline-equation" src="./figures/math-128.svg" alt="L_{V,\iota}" style="width:1.985em;height:1.0975em">は</p>
+<p><img class="equation" src="./figures/math-024.svg" alt="
+L_{V,\iota}(u+1)=L_{V,\iota}(u)+1
+" style="width:12.4295em;height:1.1735em"></p>
+<p>を満たす。したがって、円周写像を実数直線へ持ち上げた次数1のリフトになっている。接続点で値は連続するが、一般の <img class="inline-equation" src="./figures/math-129.svg" alt="V\neq0" style="width:2.944em;height:1.053em"> では左右の微分が一致するとは限らない。このため、本座標は円周上で連続かつ単調である一方、一般には区分的に滑らかな座標である。</p>
+<p>本アプリでは ι を「転回係数」と表示している。これは、ιの変化が和音の転回に近い音名対応を生む場合があるためである。ただし数学的には、通常のコード理論における転回形だけを指定する量ではなく、指数密度の接続位置または位相を指定する量である。</p>
+<h3 id="section-18">4.4 4変数 morph coordinate</h3>
+<p>一つの座標状態を</p>
+<p><img class="equation" src="./figures/math-025.svg" alt="
+p=(V,\sigma,\tau,\iota)
+" style="width:6.968000000000001em;height:1.131em"></p>
+<p>で表す。ここで、</p>
+<p><img class="equation" src="./figures/math-026.svg" alt="
+V\in\mathbb R,\qquad
+\sigma\in\{+1,-1\},\qquad
+\tau\in\mathbb R/\mathbb Z,\qquad
+\iota\in\mathbb R/\mathbb Z
+" style="width:25.9455em;height:1.131em"></p>
+<p>である。</p>
+<p>まず、入力音名 <img class="inline-equation" src="./figures/math-130.svg" alt="h" style="width:0.6515em;height:0.7975em"> を</p>
+<p><img class="equation" src="./figures/math-027.svg" alt="
+u_p(h)=\{\sigma(h-\tau)\}
+" style="width:9.46em;height:1.1735em"></p>
+<p>へ移し、座標関数を</p>
+<p><img class="equation" src="./figures/math-028.svg" alt="
+C_p(h)
+=L_{V,\iota}\!\left(u_p(h)\right)-L_{V,\iota}(0)
+" style="width:14.6985em;height:1.1735em"></p>
+<p>と定義する。逆座標は</p>
+<p><img class="equation" src="./figures/math-029.svg" alt="
+C_p^{-1}(z)
+=
+\left\{
+\tau+\sigma\,
+Q_{V,\iota}\!\left(L_{V,\iota}(0)+z\right)
+\right\}
+" style="width:17.212em;height:1.4345em"></p>
+<p>である。</p>
+<p>変換前の状態を <img class="inline-equation" src="./figures/math-131.svg" alt="p_a" style="width:1.086em;height:0.7195em">、変換後を <img class="inline-equation" src="./figures/math-132.svg" alt="p_b" style="width:1.006em;height:0.7195em"> とすると、Tonal Morphの基本写像は</p>
+<p><img class="equation" src="./figures/math-030.svg" alt="
+T_{p_a\to p_b}(h)
+=C_{p_b}^{-1}\!\left(C_{p_a}(h)\right)
+" style="width:12.191em;height:1.4345em"></p>
+<p>である。逆写像は、パラメータ対を交換するだけで得られる。</p>
+<p><img class="equation" src="./figures/math-031.svg" alt="
+T_{p_a\to p_b}^{-1}=T_{p_b\to p_a}
+" style="width:7.575999999999999em;height:1.4345em"></p>
+<h3 id="section-19">4.5 各パラメータの役割</h3>
+<table>
+<thead>
+<tr>
+<th>変数</th>
+<th>名称</th>
+<th>数学的役割</th>
+<th>音楽的利用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img class="inline-equation" src="./figures/math-133.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"></td>
+<td>Harmonic Value</td>
+<td>指数密度の方向と強さ</td>
+<td>長短感、モード形状、和音色彩の変形</td>
+</tr>
+<tr>
+<td>ι</td>
+<td>転回係数</td>
+<td>指数密度の接続位置・位相</td>
+<td>スケール形状の調整、転回に近い対応</td>
+</tr>
+<tr>
+<td>τ</td>
+<td>調位置・移調量</td>
+<td>円周の回転</td>
+<td>転調、反転位置の移動</td>
+</tr>
+<tr>
+<td>σ</td>
+<td>反転</td>
+<td>円周の向きを保存または反転</td>
+<td>通常配置とネガティブハーモニーの切替</td>
+</tr>
+</tbody>
+</table>
+<p><img class="inline-equation" src="./figures/math-134.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em">とιだけを変える<strong>単一の直接変換</strong>では、写像は音名円周上で連続かつ単調であり、大域原点 <img class="inline-equation" src="./figures/math-135.svg" alt="h=0" style="width:2.7255em;height:0.8779999999999999em"> を固定するため、通常の実周波数への持ち上げもオクターブ端で連続になる。一方、τによる円周回転やσによる反転を固定オクターブ区間へ持ち上げると、円周上では一価で連続であっても、実周波数表示では循環による不連続が生じる。また、<img class="inline-equation" src="./figures/math-136.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em">とιだけを使う基本写像であっても、<strong>局所基準を取り直した複数の写像を合成する循環的モード変換</strong>では、合成結果が大域原点を厳密に固定しない場合がある。この境界上の注意は8.1節で述べる。</p>
+<hr>
+<h2 id="section-20">5. 転調と一般化されたネガティブハーモニー</h2>
+<h3 id="section-21">5.1 区間内循環としての転調</h3>
+<p>音名円周上の回転は</p>
+<p><img class="equation" src="./figures/math-032.svg" alt="
+R_\tau(h)=\{h+\tau\}
+" style="width:8.157em;height:1.131em"></p>
+<p>である。これは円周上では一価の写像であり、多価関数ではない。固定オクターブ区間 <img class="inline-equation" src="./figures/math-137.svg" alt="[f_0 2^n,f_0 2^{n+1})" style="width:6.654999999999999em;height:1.226em"> へ持ち上げる場合、上端を越えた音は同じ区間の下端へ循環する。この方式を本アプリでは<strong>区間内循環</strong>と呼ぶ。</p>
+<h3 id="section-22">5.2 自然な移調</h3>
+<p>実周波数全体をそのまま倍率 <img class="inline-equation" src="./figures/math-138.svg" alt="2^\tau" style="width:1.073em;height:0.7555em"> で移す方式を<strong>自然な移調</strong>と呼ぶ。</p>
+<p><img class="equation" src="./figures/math-033.svg" alt="
+f'=f\,2^\tau
+" style="width:4.3885em;height:1.147em"></p>
+<p>この方式ではオクターブ境界を自由に越える。したがって、区間内循環のように境界から反対端へ折り返さない。</p>
+<h3 id="section-23">5.3 一般の音名円環反転</h3>
+<p>本研究では、ネガティブハーモニーを特定の固定軸だけに限定せず、音名円環上の一般の反転</p>
+<p><img class="equation" src="./figures/math-034.svg" alt="
+N_a(h)=\{a-h\}
+" style="width:8.2295em;height:1.131em"></p>
+<p>として扱う。</p>
+<p>Tonal Morphでは、原点反転 σ=-1と回転τを組み合わせることにより、</p>
+<p><img class="equation" src="./figures/math-035.svg" alt="
+h'=\{-h+\tau\}
+" style="width:7.1045em;height:1.198em"></p>
+<p>を得る。したがって <img class="inline-equation" src="./figures/math-139.svg" alt="a=\tau" style="width:2.692em;height:0.7525em"> とすれば任意の <img class="inline-equation" src="./figures/math-140.svg" alt="N_a" style="width:1.4255em;height:0.9505000000000001em"> を構成できる。円上の幾何学的な固定点は <img class="inline-equation" src="./figures/math-141.svg" alt="2h=a\pmod1" style="width:7.974000000000001em;height:1.131em"> を満たす二つの対蹠位置である。</p>
+<p>世間で「ネガティブハーモニー」として流通している規則は、しばしば鏡映位置を特定の調関係へ固定した一例である。本方式では、それを一般の音名円環反転の特殊例として含める。さらに、反転の前に指数変形やモード写像を置けるため、単純な音名反転を超える連続的な音声変形が可能になる。</p>
+<hr>
+<h2 id="section-24">6. モード奏法を生む二つの基本写像</h2>
+<h3 id="section-25">6.1 対象とする七モード</h3>
+<p>同一主音を0とし、12平均律の半音数で表す。</p>
+<table>
+<thead>
+<tr>
+<th>モード</th>
+<th>半音集合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ionian</td>
+<td>0, 2, 4, 5, 7, 9, 11</td>
+</tr>
+<tr>
+<td>Dorian</td>
+<td>0, 2, 3, 5, 7, 9, 10</td>
+</tr>
+<tr>
+<td>Phrygian</td>
+<td>0, 1, 3, 5, 7, 8, 10</td>
+</tr>
+<tr>
+<td>Lydian</td>
+<td>0, 2, 4, 6, 7, 9, 11</td>
+</tr>
+<tr>
+<td>Mixolydian</td>
+<td>0, 2, 4, 5, 7, 9, 10</td>
+</tr>
+<tr>
+<td>Aeolian</td>
+<td>0, 2, 3, 5, 7, 8, 10</td>
+</tr>
+<tr>
+<td>Locrian</td>
+<td>0, 1, 3, 5, 6, 8, 10</td>
+</tr>
+</tbody>
+</table>
+<h3 id="section-26">6.2 数値探索から得られた写像A</h3>
+<p>IonianからAeolianへの写像を <img class="inline-equation" src="./figures/math-142.svg" alt="A" style="width:0.8484999999999999em;height:0.8100000000000002em"> とする。変換前後の <img class="inline-equation" src="./figures/math-143.svg" alt="(V,\iota)" style="width:2.6535em;height:1.131em"> は次の値である。</p>
+<p><img class="equation" src="./figures/math-036.svg" alt="
+p_{I,A}=(-4.093270388803786,\ 0.875650258731518)
+" style="width:24.6715em;height:1.1765em"></p>
+<p><img class="equation" src="./figures/math-037.svg" alt="
+p_A=(2.931047940241621,\ 0.248391230279876)
+" style="width:23.166em;height:1.131em"></p>
+<p><img class="equation" src="./figures/math-038.svg" alt="
+A=T_{p_{I,A}\to p_A}
+" style="width:6.1395em;height:1.2115em"></p>
+<p>12平均律の七音に対する誤差は、RMSE約0.707 cent、最大単音誤差約1.234 centである。</p>
+<h3 id="section-27">6.3 数値探索から得られた写像P</h3>
+<p>IonianからPhrygianへの写像を <img class="inline-equation" src="./figures/math-144.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em"> とする。</p>
+<p><img class="equation" src="./figures/math-039.svg" alt="
+p_{I,P}=(4.073475503695127,\ 0.457685542662845)
+" style="width:23.792em;height:1.1735em"></p>
+<p><img class="equation" src="./figures/math-040.svg" alt="
+p_P=(-2.917211103405939,\ 0.001604653043310)
+" style="width:24.0465em;height:1.131em"></p>
+<p><img class="equation" src="./figures/math-041.svg" alt="
+P=T_{p_{I,P}\to p_P}
+" style="width:6.142em;height:1.172em"></p>
+<p>12平均律の七音に対する誤差は、RMSE約0.610 cent、最大単音誤差約1.110 centである。</p>
+<h3 id="section-28">6.4 重要な解釈</h3>
+<p><img class="inline-equation" src="./figures/math-145.svg" alt="A" style="width:0.8484999999999999em;height:0.8100000000000002em">で用いるIonian側パラメータと、<img class="inline-equation" src="./figures/math-146.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em">で用いるIonian側パラメータは異なる。したがって、七モードを単一の <img class="inline-equation" src="./figures/math-147.svg" alt="(V,\iota)" style="width:2.6535em;height:1.131em"> 平面上の七点として表したモデルではない。</p>
+<p>本方式の基本対象は、二つの高精度な<strong>座標間写像</strong> <img class="inline-equation" src="./figures/math-148.svg" alt="A,P" style="width:2.201em;height:1.0295em"> と、その逆写像、基準変更、合成である。少数のパラメータでIonian↔AeolianおよびIonian↔Phrygianが異常に高い精度で得られたことが、次節の循環構造を発見する契機になった。</p>
+<hr>
+<h2 id="section-29">7. 循環的モード変換法</h2>
+<h3 id="section-30">7.1 局所基準の取り直し</h3>
+<p>円周上の写像 <img class="inline-equation" src="./figures/math-149.svg" alt="T" style="width:0.7965em;height:0.766em"> を、基準位置 <img class="inline-equation" src="./figures/math-150.svg" alt="r\in[0,1)" style="width:4.282em;height:1.131em"> で作用させる共役写像を</p>
+<p><img class="equation" src="./figures/math-042.svg" alt="
+T^{[r]}(h)
+=\left\{r+T\!\left(\{h-r\}\right)\right\}
+" style="width:13.1755em;height:1.35em"></p>
+<p>と定義する。</p>
+<p>これは実周波数全体の移調ではない。音名集合を保ったまま、指数変形を計算する局所的な基準位置を変更する操作である。必要な基準位置は、主音から</p>
+<p><img class="equation" src="./figures/math-043.svg" alt="
+r\in\left\{0,\frac5{12},\frac7{12},\frac{10}{12}\right\}
+" style="width:10.5515em;height:2.714em"></p>
+<p>である。Cを主音とすれば、C、F、G、B♭に相当する。</p>
+<h3 id="section-31">7.2 七芒星型の循環</h3>
+<p><img class="inline-equation" src="./figures/math-151.svg" alt="A,P" style="width:2.201em;height:1.0295em">とその逆写像を、基準を取り直しながら音名集合へ作用させると、次の七周期が現れる。</p>
+<p><img class="equation" src="./figures/math-044.svg" alt="
+\boxed{
+\mathrm{Ionian}
+\to\mathrm{Phrygian}
+\to\mathrm{Mixolydian}
+\to\mathrm{Locrian}
+\to\mathrm{Dorian}
+\to\mathrm{Lydian}
+\to\mathrm{Aeolian}
+\to\mathrm{Ionian}
+}
+" style="width:43.517em;height:1.6469999999999998em"></p>
+<p>通常のモード回転順</p>
+<p><img class="equation" src="./figures/math-045.svg" alt="
+I,\ Dor,\ Phr,\ Lyd,\ Mix,\ Aeo,\ Loc
+" style="width:17.164em;height:1.042em"></p>
+<p>に対し、この循環は頂点を二つずつ進むため、星型多角形 <img class="inline-equation" src="./figures/math-082.svg" alt="\{7/2\}" style="width:2.828em;height:1.131em"> と同型の順序を持つ。</p>
+<p><img class="diagram" src="./figures/flow-1.svg" alt="七モードの循環順序"><span class="caption">原稿のMermaid図をSVG化した概念図</span></p>
+<h3 id="section-32">7.3 順方向の辺</h3>
+<table>
+<thead>
+<tr>
+<th>出発</th>
+<th style="text-align:right">操作</th>
+<th style="text-align:right">局所基準</th>
+<th>到達</th>
+<th style="text-align:right">単段RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ionian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-152.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em"></td>
+<td style="text-align:right">0</td>
+<td>Phrygian</td>
+<td style="text-align:right">0.610 cent</td>
+</tr>
+<tr>
+<td>Phrygian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-153.svg" alt="A^{-1}" style="width:1.9645em;height:0.9435em"></td>
+<td style="text-align:right">5/12</td>
+<td>Mixolydian</td>
+<td style="text-align:right">1.377 cent</td>
+</tr>
+<tr>
+<td>Mixolydian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-154.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em"></td>
+<td style="text-align:right">5/12</td>
+<td>Locrian</td>
+<td style="text-align:right">0.610 cent</td>
+</tr>
+<tr>
+<td>Locrian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-155.svg" alt="A^{-1}" style="width:1.9645em;height:0.9435em"></td>
+<td style="text-align:right">10/12</td>
+<td>Dorian</td>
+<td style="text-align:right">1.377 cent</td>
+</tr>
+<tr>
+<td>Dorian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-156.svg" alt="A^{-1}" style="width:1.9645em;height:0.9435em"></td>
+<td style="text-align:right">7/12</td>
+<td>Lydian</td>
+<td style="text-align:right">1.377 cent</td>
+</tr>
+<tr>
+<td>Lydian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-157.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em"></td>
+<td style="text-align:right">7/12</td>
+<td>Aeolian</td>
+<td style="text-align:right">0.610 cent</td>
+</tr>
+<tr>
+<td>Aeolian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-158.svg" alt="A^{-1}" style="width:1.9645em;height:0.9435em"></td>
+<td style="text-align:right">0</td>
+<td>Ionian</td>
+<td style="text-align:right">1.377 cent</td>
+</tr>
+</tbody>
+</table>
+<p><img class="inline-equation" src="./figures/math-159.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em">が3辺、基準変更した <img class="inline-equation" src="./figures/math-160.svg" alt="A^{-1}" style="width:1.9645em;height:0.9435em"> が4辺を担当し、相補的に閉路を完成させる。</p>
+<h3 id="section-33">7.4 逆方向の辺</h3>
+<table>
+<thead>
+<tr>
+<th>出発</th>
+<th style="text-align:right">操作</th>
+<th style="text-align:right">局所基準</th>
+<th>到達</th>
+<th style="text-align:right">単段RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ionian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-161.svg" alt="A" style="width:0.8484999999999999em;height:0.8100000000000002em"></td>
+<td style="text-align:right">0</td>
+<td>Aeolian</td>
+<td style="text-align:right">0.707 cent</td>
+</tr>
+<tr>
+<td>Aeolian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-162.svg" alt="P^{-1}" style="width:2.0285em;height:0.9435em"></td>
+<td style="text-align:right">7/12</td>
+<td>Lydian</td>
+<td style="text-align:right">1.066 cent</td>
+</tr>
+<tr>
+<td>Lydian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-163.svg" alt="A" style="width:0.8484999999999999em;height:0.8100000000000002em"></td>
+<td style="text-align:right">7/12</td>
+<td>Dorian</td>
+<td style="text-align:right">0.707 cent</td>
+</tr>
+<tr>
+<td>Dorian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-164.svg" alt="A" style="width:0.8484999999999999em;height:0.8100000000000002em"></td>
+<td style="text-align:right">10/12</td>
+<td>Locrian</td>
+<td style="text-align:right">0.707 cent</td>
+</tr>
+<tr>
+<td>Locrian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-165.svg" alt="P^{-1}" style="width:2.0285em;height:0.9435em"></td>
+<td style="text-align:right">5/12</td>
+<td>Mixolydian</td>
+<td style="text-align:right">1.066 cent</td>
+</tr>
+<tr>
+<td>Mixolydian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-166.svg" alt="A" style="width:0.8484999999999999em;height:0.8100000000000002em"></td>
+<td style="text-align:right">5/12</td>
+<td>Phrygian</td>
+<td style="text-align:right">0.707 cent</td>
+</tr>
+<tr>
+<td>Phrygian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-167.svg" alt="P^{-1}" style="width:2.0285em;height:0.9435em"></td>
+<td style="text-align:right">0</td>
+<td>Ionian</td>
+<td style="text-align:right">1.066 cent</td>
+</tr>
+</tbody>
+</table>
+<h3 id="section-34">7.5 最短経路</h3>
+<p>七周期上の頂点番号を <img class="inline-equation" src="./figures/math-168.svg" alt="(i,j)" style="width:2.2395em;height:1.131em"> とする。順方向距離と逆方向距離を</p>
+<p><img class="equation" src="./figures/math-046.svg" alt="
+d_+=(j-i)\bmod7,
+\qquad
+d_-=(i-j)\bmod7
+" style="width:21.292em;height:1.131em"></p>
+<p>とする。7は奇数なので、異なる二モード間で二方向の距離が同数になることはない。小さい方を選べば一意な最短経路が得られ、最大段数は3である。現行アプリはこの最短経路を採用する。</p>
+<h3 id="section-35">7.6 数値精度</h3>
+<p>12平均律の七音集合に対して、全42方向の最短経路を検証した。</p>
+<table>
+<thead>
+<tr>
+<th>指標</th>
+<th style="text-align:right">最悪値</th>
+<th>該当例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>音階RMSE</td>
+<td style="text-align:right">2.501315686 cent</td>
+<td>Lydian → Mixolydian</td>
+</tr>
+<tr>
+<td>最大単音誤差</td>
+<td style="text-align:right">6.258432871 cent</td>
+<td>Lydian → Mixolydian</td>
+</tr>
+</tbody>
+</table>
+<p>これは有限個の12平均律音階点に対する数値検証であり、連続写像全体についての解析的誤差上界ではない。ただし、最悪の単音誤差も約6.26 centであり、音階点の対応としては非常に高精度である。</p>
+<h3 id="section-36">7.7 七段合成の研究側数値実験</h3>
+<p>各段で理想モードへ置き換えず、直前の近似出力をそのまま次段へ入力した。七段後にIonianへ戻ったときの結果は次のとおりである。</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th style="text-align:right">七段後RMSE</th>
+<th style="text-align:right">七段後最大単音誤差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>順方向</td>
+<td style="text-align:right">0.921437347 cent</td>
+<td style="text-align:right">1.334733010 cent</td>
+</tr>
+<tr>
+<td>逆方向</td>
+<td style="text-align:right">1.332828219 cent</td>
+<td style="text-align:right">2.240224225 cent</td>
+</tr>
+</tbody>
+</table>
+<p>誤差は段数に比例して増加せず、途中で相殺される。この数値は本報告書作成時に研究側計算として再計算したものである。現行アプリの自動テストは全42方向の最短経路を対象としており、七段閉路の値を製品保証として扱うものではない。</p>
+<h3 id="section-37">7.8 音階精度優先経路</h3>
+<p>任意の二モード間には、七周期を順方向または逆方向に進む二つの単純経路がある。段数ではなく、到達音階点のRMSEが小さい方を選ぶと、全42方向の最悪値は次のように改善する。</p>
+<table>
+<thead>
+<tr>
+<th>指標</th>
+<th style="text-align:right">精度優先経路の最悪値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>音階RMSE</td>
+<td style="text-align:right">1.377105423 cent</td>
+</tr>
+<tr>
+<td>最大単音誤差</td>
+<td style="text-align:right">2.924413612 cent</td>
+</tr>
+</tbody>
+</table>
+<p>42方向中11方向では、遠回りする経路の方が音階点誤差を小さくする。ただし、音階点だけが正確でも、音階点の間にある連続スペクトルが自然に変形されるとは限らない。現行アプリが最短経路を標準とするのは、写像段数を抑え、音階の間の変形を必要以上に複雑にしないためである。精度優先経路は研究結果として保持するが、現行アプリには未実装である。</p>
+<hr>
+<hr>
+<h2 id="section-38">8. 円周写像を実周波数へ持ち上げる</h2>
+<h3 id="section-39">8.1 固定オクターブ番号と境界上の注意</h3>
+<p>基準周波数 <img class="inline-equation" src="./figures/math-169.svg" alt="f_0" style="width:1.048em;height:1.0295em"> に対して</p>
+<p><img class="equation" src="./figures/math-047.svg" alt="
+x=\log_2\frac{f}{f_0},\qquad
+n=\lfloor x\rfloor,\qquad
+h=x-n
+" style="width:20.068em;height:2.57em"></p>
+<p>とする。円周上の合成モード写像を <img class="inline-equation" src="./figures/math-170.svg" alt="\mathcal M" style="width:1.3585em;height:0.8539999999999999em"> とすると、モード奏法だけを適用した出力周波数は</p>
+<p><img class="equation" src="./figures/math-048.svg" alt="
+f'=f_0\,2^{n+\mathcal M(h)}
+" style="width:7.547em;height:1.299em"></p>
+<p>である。</p>
+<p>ここで重要なのは、各モード写像の局所基準をC、F、G、B♭などへ取り直しても、整数オクターブ番号 <img class="inline-equation" src="./figures/math-171.svg" alt="n" style="width:0.6785em;height:0.5125em"> を更新しないことである。局所基準変更は音名円周上の共役計算にだけ使用し、実周波数は最初の <img class="inline-equation" src="./figures/math-172.svg" alt="f_0" style="width:1.048em;height:1.0295em"> による固定オクターブ区間へ戻す。</p>
+<p>これは円周写像そのものから自動的に決まる唯一の持ち上げではなく、Tonal Morphが音声変換のために採用した規則である。この規則は、出力を最初の固定基準から得たオクターブ番号 <img class="inline-equation" src="./figures/math-173.svg" alt="n" style="width:0.6785em;height:0.5125em"> に属する区間へ戻す。その一方で、<strong>円周上の連続性と、実周波数上の連続性は同じ条件ではない</strong>。</p>
+<p>現行実装の <img class="inline-equation" src="./figures/math-174.svg" alt="\mathcal M(h)" style="width:2.8905em;height:1.131em"> は <img class="inline-equation" src="./figures/math-175.svg" alt="[0,1)" style="width:2.389em;height:1.131em"> の代表値として毎段正規化される。局所基準を変えながら基本写像を合成すると、合成後の円周写像が最初の大域原点 <img class="inline-equation" src="./figures/math-176.svg" alt="h=0" style="width:2.7255em;height:0.8779999999999999em"> を厳密には固定しない場合がある。この場合、円周写像自体は連続であっても、代表値が0をまたぐ位置で <img class="inline-equation" src="./figures/math-177.svg" alt="\mathcal M(h)" style="width:2.8905em;height:1.131em"> は1から0へ循環する。式</p>
+<p><img class="equation" src="./figures/math-049.svg" alt="
+f'=f_0\,2^{n+\mathcal M(h)}
+" style="width:7.547em;height:1.299em"></p>
+<p>において <img class="inline-equation" src="./figures/math-178.svg" alt="n" style="width:0.6785em;height:0.5125em"> を固定したままこの代表値を用いると、その位置では実周波数がオクターブ境界を循環し、通常の実数直線上では不連続になる。</p>
+<p>たとえば現行の最短経路では、IonianからMixolydianへの合成写像について</p>
+<p><img class="equation" src="./figures/math-050.svg" alt="
+1200\,\mathcal M(0)=1198.1564821919906\ \mathrm{cent}
+" style="width:19.0505em;height:1.131em"></p>
+<p>となり、円周距離では原点から約 <img class="inline-equation" src="./figures/math-179.svg" alt="-1.843518" style="width:5.154em;height:0.8585em"> centである。IonianからDorianでは原点から約 <img class="inline-equation" src="./figures/math-180.svg" alt="+0.135752" style="width:5.154em;height:0.8575000000000002em"> centとなる。したがって、「局所基準変更によって <img class="inline-equation" src="./figures/math-181.svg" alt="n" style="width:0.6785em;height:0.5125em"> を更新しない」という固定区間規則は、一般の合成モード写像が実周波数上でも境界連続になることを保証しない。</p>
+<p>実周波数上の連続性を厳密に要求する別案としては、<img class="inline-equation" src="./figures/math-182.svg" alt="\widetilde{\mathcal M}(h+1)=\widetilde{\mathcal M}(h)+1" style="width:11.186em;height:1.4695em"> を満たす実数値の連続な持ち上げを用いる方法がある。ただし、その場合は出力が固定されたオクターブ区間の外へ出ることを許す必要があり、現行アプリの規則とは異なる。本報告書では、現行方式を<strong>音名円周上では連続だが、実周波数上では循環境界を持ち得る固定区間方式</strong>として記述する。</p>
+<h3 id="section-40">8.2 シンプル画面の処理順序</h3>
+<p>シンプル画面では、円周上の処理を次の順序で行う。</p>
+<ol>
+<li>循環的モード変換 <img class="inline-equation" src="./figures/math-183.svg" alt="\mathcal M" style="width:1.3585em;height:0.8539999999999999em"></li>
+<li>σによる原点反転</li>
+<li>τによる転調</li>
+</ol>
+<p>区間内循環の場合は</p>
+<p><img class="equation" src="./figures/math-051.svg" alt="
+h'=\{\sigma\mathcal M(h)+\tau\}
+" style="width:9.109em;height:1.198em"></p>
+<p><img class="equation" src="./figures/math-052.svg" alt="
+f'=f_0\,2^{n+h'}
+" style="width:6.186em;height:1.306em"></p>
+<p>となる。自然な移調の場合は</p>
+<p><img class="equation" src="./figures/math-053.svg" alt="
+h'=\{\sigma\mathcal M(h)\}
+" style="width:7.141499999999999em;height:1.198em"></p>
+<p><img class="equation" src="./figures/math-054.svg" alt="
+f'=f_0\,2^{n+h'+\tau}
+" style="width:7.2219999999999995em;height:1.306em"></p>
+<p>となる。自然な移調だけは、最後の <img class="inline-equation" src="./figures/math-184.svg" alt="2^\tau" style="width:1.073em;height:0.7555em"> 倍によって固定オクターブ境界を越える。</p>
+<h3 id="section-41">8.3 詳細画面の直接変換</h3>
+<p>詳細画面は、変換前後の4変数</p>
+<p><img class="equation" src="./figures/math-055.svg" alt="
+p_a=(V_a,\sigma_a,\tau_a,\iota_a),
+\qquad
+p_b=(V_b,\sigma_b,\tau_b,\iota_b)
+" style="width:20.8695em;height:1.131em"></p>
+<p>による直接変換である。</p>
+<p>区間内循環では</p>
+<p><img class="equation" src="./figures/math-056.svg" alt="
+f'=f_0\,2^{n+T_{p_a\to p_b}(h)}
+" style="width:8.8905em;height:1.299em"></p>
+<p>とする。</p>
+<p>自然な移調では、τを円周座標の外側へ出す。まず</p>
+<p><img class="equation" src="./figures/math-057.svg" alt="
+x_a=\log_2\frac{f}{f_0}-\tau_a,
+\qquad
+n=\lfloor x_a\rfloor,
+\qquad
+h=\{x_a\}
+" style="width:23.083em;height:2.57em"></p>
+<p>とし、τを0にした状態</p>
+<p><img class="equation" src="./figures/math-058.svg" alt="
+\bar p_a=(V_a,\sigma_a,0,\iota_a),
+\qquad
+\bar p_b=(V_b,\sigma_b,0,\iota_b)
+" style="width:20.058em;height:1.131em"></p>
+<p>を用いて</p>
+<p><img class="equation" src="./figures/math-059.svg" alt="
+f'=f_0\,2^{\tau_b+n+T_{\bar p_a\to\bar p_b}(h)}
+" style="width:10.171em;height:1.299em"></p>
+<p>とする。</p>
+<p>シンプル画面は複数の基本写像を合成する。一方、詳細画面は一つの4変数対による直接変換である。したがって、シンプル画面の任意の多段モード経路が常に単一の4変数対へ置き換えられるとは仮定しない。</p>
+<hr>
+<h2 id="section-42">9. 音声スペクトルの変形</h2>
+<h3 id="section-43">9.1 MIDIを経由しない理由</h3>
+<p>一般的な調・モード変更では、音声から音符を推定し、MIDIや楽譜へ変換し、音符を置換して再合成する方法が考えられる。しかし、この方法では、音符認識、音源分離、演奏情報の推定、新しい音源による再演奏が必要になる。</p>
+<p>Tonal Morphは別の立場を取る。入力音声に含まれる周波数成分を直接移動し、音符認識を行わない。このため、声、楽器、残響、倍音、非整数倍音、ノイズ成分も同じ写像の対象になる。代わりに、倍音列や音色も変形される。この音色変化は副作用であると同時に、Tonal Morph特有の音響的個性でもある。</p>
+<h3 id="section-44">9.2 STFT</h3>
+<p>入力波形を <img class="inline-equation" src="./figures/math-185.svg" alt="x[\ell]" style="width:1.7475em;height:1.131em">、周期的Hann窓を</p>
+<p><img class="equation" src="./figures/math-060.svg" alt="
+w[j]=\frac12-\frac12\cos\left(\frac{2\pi j}{N}\right),
+\qquad j=0,\ldots,N-1
+" style="width:23.2435em;height:2.714em"></p>
+<p>とする。フレーム番号 <img class="inline-equation" src="./figures/math-186.svg" alt="t" style="width:0.4085em;height:0.7205em">、FFTビン <img class="inline-equation" src="./figures/math-187.svg" alt="k" style="width:0.5895em;height:0.7975em"> におけるSTFTを</p>
+<p><img class="equation" src="./figures/math-061.svg" alt="
+X[t,k]=\operatorname{STFT}_w(x)[t,k]
+" style="width:11.9265em;height:1.131em"></p>
+<p>とし、その振幅を</p>
+<p><img class="equation" src="./figures/math-062.svg" alt="
+A[t,k]=|X[t,k]|
+" style="width:8.209em;height:1.131em"></p>
+<p>とする。</p>
+<p>現行実装の初期値は</p>
+<p><img class="equation" src="./figures/math-063.svg" alt="
+N=8192,\qquad H=2048=N/4
+" style="width:15.961000000000002em;height:1.131em"></p>
+<p>である。</p>
+<h3 id="section-45">9.3 出力側からの逆引き</h3>
+<p>前向き周波数写像を</p>
+<p><img class="equation" src="./figures/math-064.svg" alt="
+f_{\mathrm{out}}=\Phi(f_{\mathrm{in}})
+" style="width:6.3245em;height:1.131em"></p>
+<p>とする。出力FFTビンの中心周波数 <img class="inline-equation" src="./figures/math-188.svg" alt="f_k" style="width:1.065em;height:1.0295em"> に置く振幅は、逆写像</p>
+<p><img class="equation" src="./figures/math-065.svg" alt="
+f_{\mathrm{src}}=\Phi^{-1}(f_k)
+" style="width:7.0185em;height:1.2825em"></p>
+<p>によって入力側の位置を求め、その位置の振幅を線形補間して得る。</p>
+<p>入力側の実数ビン位置を</p>
+<p><img class="equation" src="./figures/math-066.svg" alt="
+b=\frac{Nf_{\mathrm{src}}}{f_s}
+" style="width:5.128em;height:2.57em"></p>
+<p>とし、<img class="inline-equation" src="./figures/math-189.svg" alt="j=\lfloor b\rfloor" style="width:3.4645em;height:1.131em">、<img class="inline-equation" src="./figures/math-190.svg" alt="r=b-j" style="width:4.353em;height:1.016em"> とすれば、目標振幅は</p>
+<p><img class="equation" src="./figures/math-067.svg" alt="
+\widetilde A[t,k]
+=(1-r)A[t,j]+rA[t,j+1]
+" style="width:17.3765em;height:1.466em"></p>
+<p>である。</p>
+<p>現行実装の重要な決定は次のとおりである。</p>
+<ul>
+<li>移動する量はパワーではなく振幅である。</li>
+<li>周波数変形のヤコビアンによる振幅補正を行わない。</li>
+<li>多段モード写像は数式上で先に合成する。</li>
+<li>各段で補間や音声再合成を行わず、合成逆写像から一度だけ振幅を取得する。</li>
+<li>DC出力は入力DCから取得する。</li>
+<li>逆引き先が入力ナイキスト周波数を超える場合、振幅を0にする。</li>
+</ul>
+<p>したがって、本方式はエネルギー保存変換ではない。周波数区間の伸縮に応じて振幅密度を補償するのではなく、各出力位置へ入力振幅値を再配置する音楽的マッピングである。</p>
+<h3 id="section-46">9.4 「本来存在しないスペクトル」</h3>
+<p>任意に作ったSTFT振幅 <img class="inline-equation" src="./figures/math-191.svg" alt="\widetilde A" style="width:0.8484999999999999em;height:1.1835em"> に対して、その振幅を完全に持つ実波形が存在するとは限らない。GriffinとLimが扱った modified STFT / modified STFT magnitude も、一般にはそのまま有効な信号のSTFTではなく、近いSTFTを持つ信号を推定する問題として定式化されている。</p>
+<p>Tonal Morphは、まさにこの性質を利用する。先に音楽理論的な規則で目標振幅を設計し、その後で、目標へ近い整合的なSTFTを持つ波形を反復的に求める。</p>
+<p><img class="diagram" src="./figures/flow-2.svg" alt="音声処理フロー"><span class="caption">原稿のMermaid図をSVG化した概念図</span></p>
+<hr>
+<h2 id="section-47">10. 位相推定と波形再構成</h2>
+<h3 id="section-48">10.1 Griffin–Lim投影</h3>
+<p>目標振幅を <img class="inline-equation" src="./figures/math-083.svg" alt="\widetilde A" style="width:0.8484999999999999em;height:1.1835em"> とする。現在の波形 <img class="inline-equation" src="./figures/math-192.svg" alt="x_r" style="width:1.1015em;height:0.6785em"> のSTFT位相を残し、振幅だけを目標へ置き換える投影を</p>
+<p><img class="equation" src="./figures/math-068.svg" alt="
+P_A(x_r)
+=
+\operatorname{iSTFT}
+\left(
+\widetilde A\,
+e^{i\arg\operatorname{STFT}(x_r)}
+\right)
+" style="width:16.603em;height:2.035em"></p>
+<p>と書く。Griffin–Lim系の方法は、この振幅制約への投影と、実波形から生じる整合的STFTへの投影を反復する位相回復法である。</p>
+<p>現行実装では、初期位相に固定シードの疑似乱数を用いる。同じ入力と設定に対して決定的な結果を得るための措置であり、異なるブラウザや別言語実装とのビット単位一致を保証するものではない。</p>
+<h3 id="section-49">10.2 現行AGLAの更新式</h3>
+<p>現行アプリは、NenovらのAccelerated Griffin–Lim Algorithm（AGLA）の二つの慣性系列を持つ構造を、波形領域で実装している。<img class="inline-equation" src="./figures/math-193.svg" alt="P_A(x_r)" style="width:3.402em;height:1.131em"> をその反復で得られた投影波形とし、<img class="inline-equation" src="./figures/math-194.svg" alt="(t_r,d_r)" style="width:3.289em;height:1.131em"> を補助系列とすると、コード上の更新は次の形である。</p>
+<p><img class="equation" src="./figures/math-069.svg" alt="
+\widehat x_{r+1}=P_A(x_r)
+" style="width:7.0344999999999995em;height:1.233em"></p>
+<p><img class="equation" src="./figures/math-070.svg" alt="
+t_{r+1}=(1-\gamma)d_r+\gamma\widehat x_{r+1}
+" style="width:12.0005em;height:1.233em"></p>
+<p><img class="equation" src="./figures/math-071.svg" alt="
+\Delta_{r+1}=t_{r+1}-t_r
+" style="width:8.059em;height:1.045em"></p>
+<p><img class="equation" src="./figures/math-072.svg" alt="
+x_{r+1}=t_{r+1}+\alpha\Delta_{r+1}
+" style="width:10.044em;height:1.045em"></p>
+<p><img class="equation" src="./figures/math-073.svg" alt="
+d_{r+1}=t_{r+1}+\beta\Delta_{r+1}
+" style="width:9.9015em;height:1.045em"></p>
+<p>係数は</p>
+<p><img class="equation" src="./figures/math-074.svg" alt="
+\alpha=0.95,\qquad
+\beta=1,\qquad
+\gamma=1.3
+" style="width:16.0575em;height:1.042em"></p>
+<p>である。最終出力には、最後の振幅投影と逆STFTで得た <img class="inline-equation" src="./figures/math-195.svg" alt="\widehat x" style="width:0.647em;height:0.9625em"> を使用する。既定反復回数は24回である。</p>
+<p>これらの係数は、現行アプリで試聴された実験的設定である。Nenovらが与える収束の十分条件に、この係数組が入るとは主張しない。したがって、本アプリについて「論文の定理により、この係数で収束が保証される」とは記述しない。一方、同梱テストでは有限値、再現性、無音入力、複数窓長、ステレオ共通スケールを確認している。</p>
+<h3 id="section-50">10.3 GLAとFGLA</h3>
+<p>アプリでは比較用に通常のGLAとFGLAも選択できる。</p>
+<p>FGLAのUI上の加速係数は</p>
+<p><img class="equation" src="./figures/math-075.svg" alt="
+m=0.99
+" style="width:4.513em;height:0.8459999999999999em"></p>
+<p>であるが、コード内部の実効係数は</p>
+<p><img class="equation" src="./figures/math-076.svg" alt="
+\frac{m}{1+m}
+=\frac{0.99}{1.99}
+\approx0.497487
+" style="width:13.239499999999998em;height:2.387em"></p>
+<p>である。再実装時には、UI表示値と内部更新係数を混同しないことが必要である。</p>
+<h3 id="section-51">10.4 逆STFTと出力</h3>
+<p>各フレームを逆FFTした後、同じHann窓を掛けて重ね合わせる。各サンプルは窓二乗和で正規化する。</p>
+<p>入力先頭には半窓分のゼロパディングを行う。末尾にもフレーム数がホップへ整列するよう余裕を持ってゼロパディングし、最後にデコード後入力と同じサンプル数へ切り出す。</p>
+<p>チャンネルは個別に再合成する。出力ゲインは全チャンネル共通であり、ピークが−1 dBFSを超える場合だけ減衰する。保存形式は16-bit PCM WAVである。</p>
+<p>この処理は元音声の左右位相関係を保持しない。チャンネル数は維持されるが、元のステレオ像が保存されるとは主張しない。また、ブラウザによるデコード後のサンプルレートを使用するため、コンテナに記録された元ファイルのサンプルレートが常にそのまま維持されるとは限らない。</p>
+<hr>
+<h2 id="section-52">11. 現行アプリの操作モデル</h2>
+<h3 id="section-53">11.1 シンプル画面</h3>
+<p>シンプル画面は、利用者が数式を入力せずに音楽的な操作を選ぶための画面である。</p>
+<table>
+<thead>
+<tr>
+<th>設定</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>オクターブ基準</td>
+<td>A4チューニング、基準音名、cent補正</td>
+</tr>
+<tr>
+<td>モード</td>
+<td>変換前と変換後の七モード</td>
+</tr>
+<tr>
+<td>転調先</td>
+<td>音名、cent補正、区間内循環または自然な移調</td>
+</tr>
+<tr>
+<td>ネガティブハーモニー</td>
+<td>σを+1から−1へ変更</td>
+</tr>
+<tr>
+<td>再合成</td>
+<td>AGLA、FGLA、GLA、窓長、ホップ長、反復回数</td>
+</tr>
+</tbody>
+</table>
+<p>モードは七周期の順方向と逆方向を比較し、短い方を選ぶ。同一モード間では恒等写像となる。モード写像の後に反転と転調を適用し、振幅再配置と位相推定はそれぞれ一度だけ行う。</p>
+<h3 id="section-54">11.2 詳細画面</h3>
+<p>詳細画面では、変換前後それぞれの</p>
+<p><img class="equation" src="./figures/math-077.svg" alt="
+V,\ \sigma,\ \tau,\ \iota
+" style="width:4.8585em;height:0.992em"></p>
+<p>を直接指定する。これは既存の調・モード名へ限定されない、連続的な音楽空間の探索画面である。</p>
+<p>詳細変換は任意の <img class="inline-equation" src="./figures/math-196.svg" alt="n" style="width:0.6785em;height:0.5125em"> 音和音集合全体への全射ではない。少数のパラメータから得られる構造化された写像族を探索している。その部分空間に、通常の対数音名、純正律的な <img class="inline-equation" src="./figures/math-197.svg" alt="M,m" style="width:2.685em;height:0.992em"> 座標、長短変換、フリギア変換、反転、転調が含まれること自体が本方式の特徴である。</p>
+<h3 id="section-55">11.3 グラフ</h3>
+<p>アプリの変換前後グラフは、音声全体のFFT振幅から得た音名分布と、現在の写像による振幅再配置の<strong>予測</strong>である。AGLAで生成した出力音声を再解析したグラフではない。</p>
+<p>全オクターブ平均では、同じ音名位置にある各オクターブの振幅を等しい重みで平均する。1オクターブ表示では指定したA始まりの周波数区間だけを表示する。左右チャンネルは打ち消し合わないよう振幅を平均する。</p>
+<p>ガウス平滑化はグラフ表示だけに作用し、音声変換やスケールリファレンスには影響しない。</p>
+<h3 id="section-56">11.4 境界振幅探索</h3>
+<p>区間内循環と反転を組み合わせると、固定オクターブ境界で周波数の折り返しが生じる。補助機能は、境界前後10 centへ逆写像される入力周波数の全体FFT振幅を評価し、平均振幅が小さい、または比較用に大きい転調先を探索する。</p>
+<p>この探索は、時間ごとのSTFT振幅や実際のうなりを直接最適化するものではない。全体FFTに基づく候補提示であり、再合成後の聴感を保証しない。</p>
+<hr>
+<h2 id="section-57">12. 検証結果</h2>
+<h3 id="section-58">12.1 自動テスト</h3>
+<p>2026年12月12日の確認版について、同梱された14本のNode.jsテストを実行し、すべて通過した。</p>
+<table>
+<thead>
+<tr>
+<th>分類</th>
+<th>主な確認内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>morph</td>
+<td>19,026逆写像ケース、円周誤差、旧ネガレル互換、(V=±16)</td>
+</tr>
+<tr>
+<td>mode</td>
+<td>49モード対、最短経路、固定オクターブ、順逆写像、反転と両転調方式</td>
+</tr>
+<tr>
+<td>simple controls</td>
+<td>3,456組合せ、音階集合、チューニング、有限ビン</td>
+</tr>
+<tr>
+<td>natural</td>
+<td>オクターブ越え、符号付きτ、ピーク周波数</td>
+</tr>
+<tr>
+<td>AGLA</td>
+<td>4窓長、決定性、有限値、無音、ホップ範囲、WAV</td>
+</tr>
+<tr>
+<td>FGLA</td>
+<td>初回反復、決定性、有限値、無音、4窓長</td>
+</tr>
+<tr>
+<td>FFT / GLA</td>
+<td>FFT往復、64反復、短入力、ステレオ共通ゲイン</td>
+</tr>
+<tr>
+<td>graph</td>
+<td>恒等変換、オクターブ表示、平均、移調、対数表示</td>
+</tr>
+<tr>
+<td>spectrum</td>
+<td>全区間FFTと独立DFT、逆相ステレオの非相殺</td>
+</tr>
+<tr>
+<td>boundary</td>
+<td>既知の谷・山、全写像方向、往復換算、無音・平坦入力</td>
+</tr>
+<tr>
+<td>input</td>
+<td>数値範囲、音名綴り、自然な移調の入力規則</td>
+</tr>
+</tbody>
+</table>
+<p>変形座標の順逆写像について観測された最大円周誤差は</p>
+<p><img class="equation" src="./figures/math-078.svg" alt="
+4.4408920985\times10^{-16}
+" style="width:10.5665em;height:1.025em"></p>
+<p>であり、倍精度浮動小数点の丸め誤差に相当する。</p>
+<h3 id="section-59">12.2 モード精度</h3>
+<p>現行アプリが採用する全42方向の最短経路では、前述のとおり最大RMSE約2.501 cent、最大単音誤差約6.258 centであった。同一モードを含む49組について、経路長、順逆写像、固定オクターブ、反転、両転調方式がテストされている。</p>
+<h3 id="section-60">12.3 音声出力の確認</h3>
+<p>開発側のスモークテストでは、ステレオ音声に複数段モード写像を適用し、AGLA 24回で有限値を持つWAVを出力できることを確認している。この確認時の窓長は4096であり、現在の既定値8192とは区別する。</p>
+<p>このテストは音声ファイルを正常に生成できることの確認であり、全42方向の音質やモード知覚を保証する聴取実験ではない。</p>
+<h3 id="section-61">12.4 著者による聴感的観察</h3>
+<p>著者は、長調・短調を含む複数の楽曲で次の現象を確認している。</p>
+<ul>
+<li>(V,ι)だけの変形で、元の時間構造を保ちながら同主調やフリギアを連想させる変化が生じる。</li>
+<li>τによる変換では、聴感上も明確な転調として知覚できる例がある。</li>
+<li>σとτによる円環反転では、従来のネガレルと同種のネガティブハーモニー音声を構成できる。</li>
+<li>循環的モード変換では、単なるピッチシフトとは異なる曲調変化が聴かれる。</li>
+<li>変換後も、少なくとも試した複数例で、元曲を認識できる「曲として成立した」音声が得られた。</li>
+</ul>
+<p>この聴感的成立こそが本方式の利用価値である。一方、どの曲でも同じ程度に成立するとは限らず、主音、和音進行、旋律の強調、音色、パーカッション、録音密度が結果へ影響する。将来は、音階点誤差とは別に、変換先の知覚、自然さ、元曲らしさ、面白さを評価する聴取実験が望まれる。</p>
+<hr>
+<h2 id="section-62">13. 本方式の意味と新規性の核</h2>
+<h3 id="section-63">13.1 音楽理論を音声へ直接作用させる</h3>
+<p>本方式は、MIDIや採譜結果ではなく、音声スペクトルへ直接、連続的な音名写像を作用させる。したがって、音符列が得られない複雑な楽曲音声にも適用できる。</p>
+<h3 id="section-64">13.2 純正律的な座標から一般座標へ拡張する</h3>
+<p>指数座標は、任意の変形関数を先に仮定したものではない。<img class="inline-equation" src="./figures/math-198.svg" alt="M,m" style="width:2.685em;height:0.992em">座標の等分から低次有理比の和音が現れるという音楽的現象を出発点に、その二つと通常の対数音名 <img class="inline-equation" src="./figures/math-199.svg" alt="h" style="width:0.6515em;height:0.7975em"> を</p>
+<p><img class="equation" src="./figures/math-079.svg" alt="
+X_{+1},\ X_0,\ X_{-1}
+" style="width:7.108em;height:1.008em"></p>
+<p>として一つの関数族へ統合したものである。</p>
+<h3 id="section-65">13.3 少数の写像が七モードを結ぶ</h3>
+<p>Ionian↔AeolianとIonian↔Phrygianの二つの高精度写像を、局所基準を変えながら合成すると、全七モードを結ぶ閉路が現れる。各モード対を個別に補間した結果ではない点が重要である。</p>
+<h3 id="section-66">13.4 既存の音楽理論に閉じない変形空間</h3>
+<p>詳細画面の連続パラメータには、既存のモード名やコード名に一致しない領域も存在する。その領域が音楽として成立しないとは限らない。むしろ、既存理論で命名されていないが聴感的には自然な変換が埋まっている可能性が、Tonal Morphを探索的な音楽装置にしている。</p>
+<h3 id="section-67">13.5 関連研究との位置関係</h3>
+<p>本研究は、次の既存概念と接続する。</p>
+<ul>
+<li>オクターブ反復とピッチ・クロマの円環表現</li>
+<li>STFT振幅の変更</li>
+<li>Griffin–Lim、FGLA、AGLAによる位相回復</li>
+<li>音名集合の転調、モード、反転</li>
+</ul>
+<p>一方、本報告書が提案する核は、指数的にパラメータ化された連続音名座標、二つの基本写像から生じる七モード循環、それを音声の振幅再配置へ直接用いる統合方式にある。網羅的な先行研究調査によって「世界初」を確定したものではないため、公開時には「本稿が提案する方式」「著者の知る範囲で」という表現を用いる。</p>
+<hr>
+<h2 id="section-68">14. 解釈上の範囲</h2>
+<p>本方式を正確に理解するため、次の点を明示する。</p>
+<ol>
+<li>
+<p><strong>編曲の完全再現ではない。</strong><br>
+演奏者が別のモードで演奏し直した音声とは異なる。元音声に一つの周波数写像を適用した結果である。</p>
+</li>
+<li>
+<p><strong>音符認識をしない。</strong><br>
+コードやメロディを抽出して個別に処理する方式ではない。パーカッションを含む全成分が原則として変形対象になる。</p>
+</li>
+<li>
+<p><strong>倍音構造と音色が変わる。</strong><br>
+一つの基音とその倍音が、変換後にも整数倍音列を保つ保証はない。</p>
+</li>
+<li>
+<p><strong>エネルギー保存を目的としない。</strong><br>
+ヤコビアン補正を行わず、振幅値を音楽的写像に従って取得する。</p>
+</li>
+<li>
+<p><strong>位相とステレオ像を保存しない。</strong><br>
+位相は再推定され、左右チャンネルも独立に処理される。</p>
+</li>
+<li>
+<p><strong>数値的音階精度と知覚は別である。</strong><br>
+数centの差が小さくても曲調が明瞭とは限らず、逆に、数値誤差を含んでも強いモード感が得られる場合がある。</p>
+</li>
+</ol>
+<p>これらは、Tonal Morphが失敗した条件を列挙したものではない。どの性質を保存し、どの性質を積極的に作り変える技術なのかを示す仕様上の境界である。</p>
+<hr>
+<h2 id="section-69">15. 再現可能性のための現行仕様</h2>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>現行値・規則</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>窓</td>
+<td>周期的Hann窓</td>
+</tr>
+<tr>
+<td>既定窓長</td>
+<td>8192</td>
+</tr>
+<tr>
+<td>既定ホップ長</td>
+<td>2048、窓長の1/4</td>
+</tr>
+<tr>
+<td>既定位相推定</td>
+<td>AGLA</td>
+</tr>
+<tr>
+<td>既定反復回数</td>
+<td>24</td>
+</tr>
+<tr>
+<td>AGLA係数</td>
+<td>α=0.95、β=1、γ=1.3</td>
+</tr>
+<tr>
+<td>FGLA UI値</td>
+<td><img class="inline-equation" src="./figures/math-200.svg" alt="m=0.99" style="width:4.513em;height:0.8459999999999999em"></td>
+</tr>
+<tr>
+<td>FGLA内部係数</td>
+<td>(m/(1+m))</td>
+</tr>
+<tr>
+<td>初期位相</td>
+<td>固定シード疑似乱数</td>
+</tr>
+<tr>
+<td>振幅補間</td>
+<td>FFTビン間の線形補間</td>
+</tr>
+<tr>
+<td>ヤコビアン補正</td>
+<td>なし</td>
+</tr>
+<tr>
+<td>チャンネル</td>
+<td>個別再合成、共通出力ゲイン</td>
+</tr>
+<tr>
+<td>出力</td>
+<td>16-bit PCM WAV</td>
+</tr>
+<tr>
+<td>出力長</td>
+<td>ブラウザでデコードされた入力と同じサンプル数</td>
+</tr>
+<tr>
+<td>ピーク処理</td>
+<td>−1 dBFSを超える場合のみ全チャンネル共通で減衰</td>
+</tr>
+<tr>
+<td>ファイル名</td>
+<td>元名に <code>_morphed.wav</code> を付加</td>
+</tr>
+</tbody>
+</table>
+<p>公開版ごとに、次の情報を記録することを推奨する。</p>
+<ul>
+<li>アプリ版番号</li>
+<li>文書版番号</li>
+<li>GitコミットID</li>
+<li>公開日</li>
+<li>配布ZIPとPDFのSHA-256</li>
+<li>自動テスト結果</li>
+<li>試聴例に用いた入力条件</li>
+</ul>
+<p>本報告書が確認したプロトタイプの主要ファイルは、次のハッシュを持つ。受領したZIPにはGitメタデータが含まれていなかったため、公開版ではこれらを正式なコミットIDへ置き換える。</p>
+<table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>morph.js</code></td>
+<td><code>b6cc3b4c38f75083b850da47949da7a5f60379446261ae7b64500f0743d7594f</code></td>
+</tr>
+<tr>
+<td><code>simple-morph.js</code></td>
+<td><code>6afb7e8ff6b4dcbdbb74f155c4611561cd8f35ee3d17e41190196316807297ef</code></td>
+</tr>
+<tr>
+<td><code>dsp.js</code></td>
+<td><code>a8ca9b0c3670fa729c1cc9fec0899c163c5e78603844207060784e91d164afc4</code></td>
+</tr>
+<tr>
+<td><code>worker-II.js</code></td>
+<td><code>e2dd4ebcfec6bafcf3a0a87952236bdf6ae91f71f857805eed790109e9ead70a</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="section-70">16. 実装用の最小擬似コード</h2>
+<h3 id="section-71">16.1 変形音名座標</h3>
+<pre><code class="language-js">function frac(x) {
+  return x - Math.floor(x);
+}
+
+function X(V, x) {
+  if (V === 0) return x;
+  return Math.expm1(V * Math.LN2 * x) /
+         Math.expm1(V * Math.LN2);
+}
+
+function inverseX(V, y) {
+  if (V === 0) return y;
+  return Math.log1p(Math.expm1(V * Math.LN2) * y) /
+         (V * Math.LN2);
+}
+
+function L(u, p) {
+  const a = u - p.iota;
+  const n = Math.floor(a);
+  return n + X(p.V, a - n);
+}
+
+function Q(y, p) {
+  const n = Math.floor(y);
+  return p.iota + n + inverseX(p.V, y - n);
+}
+
+function coordinate(h, p) {
+  const u = frac(p.sigma * (h - p.tau));
+  return L(u, p) - L(0, p);
+}
+
+function inverseCoordinate(z, p) {
+  return frac(
+    p.tau + p.sigma * Q(L(0, p) + z, p)
+  );
+}
+
+function morph(h, before, after) {
+  return inverseCoordinate(coordinate(h, before), after);
+}
+</code></pre>
+<h3 id="section-72">16.2 モード最短経路</h3>
+<pre><code class="language-js">const starModes = [
+  &quot;ionian&quot;,
+  &quot;phrygian&quot;,
+  &quot;mixolydian&quot;,
+  &quot;locrian&quot;,
+  &quot;dorian&quot;,
+  &quot;lydian&quot;,
+  &quot;aeolian&quot;
+];
+
+const forwardEdges = [
+  { op: &quot;P&quot;,    ref: 0  },
+  { op: &quot;Ainv&quot;, ref: 5  },
+  { op: &quot;P&quot;,    ref: 5  },
+  { op: &quot;Ainv&quot;, ref: 10 },
+  { op: &quot;Ainv&quot;, ref: 7  },
+  { op: &quot;P&quot;,    ref: 7  },
+  { op: &quot;Ainv&quot;, ref: 0  }
+];
+</code></pre>
+<p>任意の二モードについて、七周期上の順方向距離と逆方向距離を求め、短い方向の辺を最大3本合成する。各辺の局所基準 <img class="inline-equation" src="./figures/math-201.svg" alt="r=\mathrm{ref}/12" style="width:5.082em;height:1.131em"> では</p>
+<pre><code class="language-js">h = frac(r + transform(frac(h - r)));
+</code></pre>
+<p>を適用する。実周波数へ戻す際の整数オクターブ番号は、最初の固定基準から得たものを維持する。</p>
+<hr>
+<h2 id="section-73">17. 今後の研究</h2>
+<p>今後の研究は、方式の価値を疑うための欠点探しではなく、すでに得られている音楽的効果を、より説明可能で再現可能な技術へ育てるために行う。</p>
+<h3 id="section-74">17.1 理論</h3>
+<ul>
+<li>なぜ <img class="inline-equation" src="./figures/math-202.svg" alt="A,P" style="width:2.201em;height:1.0295em"> が少数パラメータで高精度解を持つのかを解析する。</li>
+<li>なぜ <img class="inline-equation" src="./figures/math-203.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em"> と基準変更した <img class="inline-equation" src="./figures/math-204.svg" alt="A^{-1}" style="width:1.9645em;height:0.9435em"> が七周期を閉じるのかを説明する。</li>
+<li>七段合成写像全体が恒等写像へ近づく条件を調べる。</li>
+<li>12平均律以外の音律、純正律、微分音で同じ構造を検証する。</li>
+<li>既存の名称を持たないが聴感的に自然な座標領域を探索する。</li>
+</ul>
+<h3 id="section-75">17.2 音声処理</h3>
+<ul>
+<li>AGLA係数、窓長、ホップ長、反復回数を系統的に比較する。</li>
+<li>出力音声の再解析により、目標振幅と実現振幅の差を測る。</li>
+<li>パーカッション、歌声、低音、残響などの成分別に適性を調べる。</li>
+<li>ステレオ位相関係を考慮した再合成法を検討する。</li>
+<li>境界不連続を、全体FFTではなく時間周波数分布から最適化する。</li>
+</ul>
+<h3 id="section-76">17.3 聴感評価</h3>
+<ul>
+<li>変換先モードの同定率</li>
+<li>元曲らしさ</li>
+<li>音声の自然さ</li>
+<li>音楽的な面白さ</li>
+<li>既存の編曲、MIDI再演奏、単純ピッチシフトとの比較</li>
+</ul>
+<p>これらを分けて評価する。特に「モードを正答できるか」と「面白い音楽体験か」は同じ評価ではない。</p>
+<hr>
+<h2 id="section-77">18. 図版制作仕様</h2>
+<p>公開版では、少なくとも次の図を推奨する。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">図</th>
+<th>内容</th>
+<th>作図条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>連続音名円周</td>
+<td><img class="inline-equation" src="./figures/math-205.svg" alt="h=0" style="width:2.7255em;height:0.8779999999999999em">から1、12平均律音名を円周上に併記</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><img class="inline-equation" src="./figures/math-206.svg" alt="X_V" style="width:1.6454999999999997em;height:0.96em">の曲線族</td>
+<td><img class="inline-equation" src="./figures/math-207.svg" alt="V=-4,-1,0,1,4" style="width:8.979em;height:0.992em">、横軸 <img class="inline-equation" src="./figures/math-208.svg" alt="h" style="width:0.6515em;height:0.7975em">、縦軸 <img class="inline-equation" src="./figures/math-209.svg" alt="X_V(h)" style="width:3.1775em;height:1.131em"></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><img class="inline-equation" src="./figures/math-210.svg" alt="M,h,m" style="width:3.8395em;height:1.0045em">の比較</td>
+<td><img class="inline-equation" src="./figures/math-211.svg" alt="V=1,0,-1" style="width:5.9615em;height:0.992em">を強調し、3等分・4等分点を表示</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>ιによる密度移動</td>
+<td>同一 <img class="inline-equation" src="./figures/math-212.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"> で ιを0、1/4、1/2へ変更</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>七芒星型モード循環</td>
+<td>七モード、辺の <img class="inline-equation" src="./figures/math-213.svg" alt="A,P" style="width:2.201em;height:1.0295em">、局所基準を表示</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>音声処理フロー</td>
+<td>STFT、逆写像、振幅補間、AGLA、WAV</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td>変換例</td>
+<td>変換前後の音名位置を同じ円周または横軸上へ重ねる</td>
+</tr>
+</tbody>
+</table>
+<p>図2では、極端な <img class="inline-equation" src="./figures/math-214.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"> でも単調性が保たれることを視覚化する。図3では「座標の等分が周波数比の有理比になる」という発見を中心に置く。図5では通常の教会旋法順ではなく、本方式の循環順を明示する。</p>
+<hr>
+<h2 id="section-78">19. 用語集</h2>
+<table>
+<thead>
+<tr>
+<th>用語</th>
+<th>本報告書での意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>連続音名</td>
+<td>対数周波数の小数部 <img class="inline-equation" src="./figures/math-215.svg" alt="h=\{\log_2(f/f_0)\}" style="width:8.347em;height:1.131em"></td>
+</tr>
+<tr>
+<td>音名円周</td>
+<td>0と1を同一視した連続音名の空間</td>
+</tr>
+<tr>
+<td>morph coordinate</td>
+<td>(V,σ,τ,ι)で定まる指数変形音名座標</td>
+</tr>
+<tr>
+<td>Harmonic Value</td>
+<td>指数密度を制御する <img class="inline-equation" src="./figures/math-216.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"></td>
+</tr>
+<tr>
+<td>転回係数</td>
+<td>指数密度の接続位置を表す ι</td>
+</tr>
+<tr>
+<td>調位置・移調量</td>
+<td>音名円周の回転を表す τ</td>
+</tr>
+<tr>
+<td>反転</td>
+<td>円周の向きを反転する σ=-1</td>
+</tr>
+<tr>
+<td>区間内循環</td>
+<td>固定オクターブ区間内で端から反対端へ循環する持ち上げ</td>
+</tr>
+<tr>
+<td>自然な移調</td>
+<td>実周波数全体を <img class="inline-equation" src="./figures/math-217.svg" alt="2^\tau" style="width:1.073em;height:0.7555em"> 倍する持ち上げ</td>
+</tr>
+<tr>
+<td>循環的モード変換</td>
+<td><img class="inline-equation" src="./figures/math-218.svg" alt="A,P" style="width:2.201em;height:1.0295em">と逆写像を局所基準変更しながら合成する七モード変換</td>
+</tr>
+<tr>
+<td>聴感的近似</td>
+<td>編曲の完全再現ではなく、変換先の曲調を連想できる音声を作ること</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="section-79">20. 参考文献</h2>
+<ol>
+<li>Roger N. Shepard, “Circularity in Judgments of Relative Pitch,” <em>The Journal of the Acoustical Society of America</em>, vol. 36, no. 12, pp. 2346–2353, 1964. DOI: <a href="https://doi.org/10.1121/1.1919362">10.1121/1.1919362</a></li>
+<li>Daniel W. Griffin and Jae S. Lim, “Signal Estimation from Modified Short-Time Fourier Transform,” <em>IEEE Transactions on Acoustics, Speech, and Signal Processing</em>, vol. 32, no. 2, pp. 236–243, 1984. DOI: <a href="https://doi.org/10.1109/TASSP.1984.1164317">10.1109/TASSP.1984.1164317</a></li>
+<li>Nathanaël Perraudin, Péter Balázs, and Peter L. Søndergaard, “A Fast Griffin–Lim Algorithm,” <em>2013 IEEE Workshop on Applications of Signal Processing to Audio and Acoustics</em>, pp. 1–4, 2013. DOI: <a href="https://doi.org/10.1109/WASPAA.2013.6701851">10.1109/WASPAA.2013.6701851</a></li>
+<li>Rossen Nenov, Dang-Khoa Nguyen, Peter Balazs, and Radu Ioan Bot, “Accelerated Griffin-Lim Algorithm: A Fast and Provably Converging Numerical Method for Phase Retrieval,” 2023. <a href="https://arxiv.org/abs/2306.12504">arXiv:2306.12504</a></li>
+</ol>
+<hr>
+<h2 id="section-80">21. 推奨する引用情報</h2>
+<p>公開版では、リポジトリ直下の <code>CITATION.cff</code> と一致するよう、次の情報を確定する。</p>
+<pre><code class="language-text">Wooly. Tonal Morph: パラメータ化された指数的音名座標による
+転調・モード奏法・ネガティブハーモニーの音声変換.
+Version 0.1.0, 2026.
+</code></pre>
+<p>GitHub ReleaseまたはZenodo DOIを公開した後は、URLまたはDOIを追記する。</p>
+<hr>
+<h2 id="section-81">22. 更新履歴</h2>
+<h3 id="section-82">0.1.0 — 2026年12月12日</h3>
+<ul>
+<li>連続音名、<img class="inline-equation" src="./figures/math-219.svg" alt="M,m" style="width:2.685em;height:0.992em">、指数変形音名座標を一つの導出として整理した。</li>
+<li>4変数 (V,σ,τ,ι) の定義と逆写像を記載した。</li>
+<li>一般の音名円環反転としてネガティブハーモニーを定義した。</li>
+<li>基本写像 <img class="inline-equation" src="./figures/math-220.svg" alt="A,P" style="width:2.201em;height:1.0295em"> と七芒星型モード循環を統合した。</li>
+<li>固定オクターブ区間と二種類の転調方式を明記した。</li>
+<li>STFT振幅再配置、線形補間、ヤコビアン非補正を記載した。</li>
+<li>GLA、FGLA、現行AGLAの実装条件を記載した。</li>
+<li>現行アプリの自動テスト結果と配布物ハッシュを記録した。</li>
+<li>聴感的近似を、本研究の目的と評価概念として定義した。</li>
+<li>公開前レビューにより、基準からのcent位置と最寄り12平均律音からの偏差を区別した。</li>
+<li>固定オクターブ番号方式について、音名円周上の連続性と実周波数上の境界不連続を区別した。</li>
+<li>コードをMIT License、報告書と著者作成図版をCC BY 4.0として公開する方針を確定した。</li>
+</ul>
+<hr>
+<h2 id="section-83">付録A：音階誤差の定義</h2>
+<p>変換後の七音集合を <img class="inline-equation" src="./figures/math-221.svg" alt="Y=\{y_k\}" style="width:4.568em;height:1.131em">、目標モードを <img class="inline-equation" src="./figures/math-222.svg" alt="S=\{s_k\}" style="width:4.4105em;height:1.131em"> とする。円周上の符号付きcent距離を</p>
+<p><img class="equation" src="./figures/math-080.svg" alt="
+d(a,b)=1200\left(\{a-b+1/2\}-1/2\right)
+" style="width:17.652em;height:1.131em"></p>
+<p>とする。</p>
+<p>音高順を保つ7通りの循環対応のうち、二乗誤差が最小になる対応を選ぶ。RMSEは</p>
+<p><img class="equation" src="./figures/math-081.svg" alt="
+\operatorname{RMSE}(Y,S)
+=
+\sqrt{
+\frac17\sum_{k=0}^{6}d(y_k,s_k)^2
+}
+" style="width:16.5935em;height:4.1405em"></p>
+<p>である。</p>
+<p>この評価は、離散的な七音位置の精度を測る。音階点の間にある写像の変形量、STFT振幅の一致、再合成音質、聴感的モード知覚は別の評価対象である。</p>
+<hr>
+<h2 id="section-84">付録B：精度優先で遠回りが有利な11方向</h2>
+<table>
+<thead>
+<tr>
+<th>変換</th>
+<th style="text-align:right">最短段数</th>
+<th style="text-align:right">精度優先段数</th>
+<th style="text-align:right">最短RMSE</th>
+<th style="text-align:right">精度優先RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mixolydian → Dorian</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1.012</td>
+<td style="text-align:right">0.746</td>
+</tr>
+<tr>
+<td>Mixolydian → Lydian</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1.795</td>
+<td style="text-align:right">0.900</td>
+</tr>
+<tr>
+<td>Locrian → Dorian</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">1.377</td>
+<td style="text-align:right">0.829</td>
+</tr>
+<tr>
+<td>Locrian → Lydian</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1.658</td>
+<td style="text-align:right">0.581</td>
+</tr>
+<tr>
+<td>Locrian → Aeolian</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1.449</td>
+<td style="text-align:right">1.040</td>
+</tr>
+<tr>
+<td>Dorian → Locrian</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0.707</td>
+<td style="text-align:right">0.671</td>
+</tr>
+<tr>
+<td>Dorian → Lydian</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">1.377</td>
+<td style="text-align:right">0.387</td>
+</tr>
+<tr>
+<td>Lydian → Mixolydian</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">2.501</td>
+<td style="text-align:right">1.286</td>
+</tr>
+<tr>
+<td>Lydian → Locrian</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1.818</td>
+<td style="text-align:right">0.597</td>
+</tr>
+<tr>
+<td>Lydian → Dorian</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0.707</td>
+<td style="text-align:right">0.618</td>
+</tr>
+<tr>
+<td>Aeolian → Locrian</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1.728</td>
+<td style="text-align:right">0.814</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="section-85">付録C：公開版で確定する項目</h2>
+<p>次の項目は、GitHub公開作業時に開発側で確定し、本文冒頭と <code>CITATION.cff</code> へ反映する。</p>
+<ul>
+<li>正式なリポジトリURL</li>
+<li>アプリ版番号</li>
+<li>対応GitコミットID</li>
+<li>公開日</li>
+<li>ライセンスファイルと各画面・文書の表示位置</li>
+<li>PDFのSHA-256</li>
+<li>DOIまたはRelease URL</li>
+<li>日本語版と英語版の対応関係</li>
+</ul>
+</article><nav><a href="../index.html">アプリへ</a><a href="../licenses.html">ライセンス</a><a href="./Tonal_Morph_Theory_and_Technical_Report_JA.pdf">PDF版</a><a href="./Tonal_Morph_Theory_and_Technical_Report_JA.md">Markdown原本</a><a href="../release-info.html">版・公開情報</a><a href="https://github.com/uriop-dogg/wooly">GitHub</a></nav></main></body></html>
