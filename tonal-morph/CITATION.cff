@@ -21,4 +21,5 @@ preferred-citation:
   url: "https://uriop-dogg.github.io/wooly/tonal-morph/theory/index.html"
   languages:
     - ja
-  notes: "日本語版。ソースコードはMIT、報告書・著者作成図版はCC BY 4.0。"
+    - en
+  notes: "日本語版と、それに対応する英語版0.1.0。ソースコードはMIT、報告書・著者作成図版はCC BY 4.0。"

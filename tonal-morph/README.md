@@ -8,14 +8,26 @@ Tonal Morphは、音声ファイルを読み込み、転調・モード変更・
 
 Version **0.1.0** · 公開日 **2026年12月12日** · 作者 **Wooly**
 
+[English README](README-en.md)
+
+## 資料
+
+初めての方はチュートリアルから、詳しい設定は技術ガイドからお読みください。主音とモードは利用者が指定します。自動判定は行いません。
+
+| 日本語 | English |
+|---|---|
+| [チュートリアル](https://uriop-dogg.github.io/wooly/tonal-morph/tutorial.html) | [Tutorial](https://uriop-dogg.github.io/wooly/tonal-morph/tutorial-en.html) |
+| [技術ガイド](https://uriop-dogg.github.io/wooly/tonal-morph/help.html) | [Technical Guide](https://uriop-dogg.github.io/wooly/tonal-morph/help-en.html) |
+| [理論報告書](https://uriop-dogg.github.io/wooly/tonal-morph/theory/index.html) | [Theory Report](https://uriop-dogg.github.io/wooly/tonal-morph/theory/en.html) |
+
 ## 基本的な使い方
 
 1. 音声ファイルを選択するか、入力欄へドラッグ＆ドロップします。
-2. 「シンプル」でオクターブ基準、変換前後のモード、転調先、ネガティブハーモニーを設定します。
+2. 「シンプル」でオクターブ基準（主音）、変換前後のモード、転調先、ネガティブハーモニーを設定します。
 3. 「音声を変換」を押します。完了後は元音声と変換後を同じ再生位置で切り替えて聴けます。
 4. 「変換後を保存」からWAVファイルを保存します。
 
-「詳細」では4変数を直接指定でき、「グラフ」では設定した変換による音名分布の予測を確認できます。詳しくは[原理と使い方](https://uriop-dogg.github.io/wooly/tonal-morph/help.html)をご覧ください。
+「詳細」では4変数を直接指定でき、「グラフ」では設定した変換による音名分布の予測を確認できます。詳しくは[技術ガイド](https://uriop-dogg.github.io/wooly/tonal-morph/help.html)をご覧ください。
 
 長い音源、大きな窓長、多い反復回数ほど処理時間とメモリが必要です。対応する入力形式はブラウザによって異なります。
 
@@ -37,7 +49,7 @@ Version **0.1.0** · 公開日 **2026年12月12日** · 作者 **Wooly**
 - [Markdown原本](theory/Tonal_Morph_Theory_and_Technical_Report_JA.md)
 - [版・公開情報](https://uriop-dogg.github.io/wooly/tonal-morph/release-info.html)
 
-報告書は日本語版0.1.0を公開しています。英語版アプリも同じ計算処理を使用します。
+報告書は日本語版・英語版とも0.1.0です。[英語PDF](https://uriop-dogg.github.io/wooly/tonal-morph/theory/Tonal_Morph_Theory_and_Technical_Report_EN.pdf)と[英語Markdown](theory/Tonal_Morph_Theory_and_Technical_Report_EN.md)も用意しています。英語版アプリも同じ計算処理を使用します。
 
 ## 引用
 

@@ -1,3 +1,5 @@
+Tonal Morph v0.1.0 — validation 2026-12-12
+Command: node tools/run-tests.cjs
 
 agla-test.cjs
 PASS AGLA four windows, determinism, finite output, silence, hop limits, stereo scale and WAV
@@ -59,3 +61,4 @@ tone-test.cjs
 PASS full engine spectral peak: source 640 Hz, expected 614.4 Hz, actual dominant bin 614 Hz
 
 PASS 14 test files
+

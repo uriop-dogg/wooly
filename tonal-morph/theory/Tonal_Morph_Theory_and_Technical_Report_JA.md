@@ -1375,6 +1375,6 @@ d(a,b)=1200\left(\{a-b+1/2\}-1/2\right)
 - 公開アプリ：https://uriop-dogg.github.io/wooly/tonal-morph/
 - ソースコード：MIT License
 - 報告書・Wooly作成の独自図版：CC BY 4.0
-- 報告書は日本語版。アプリは日本語・英語に対応。
+- 報告書・アプリとも日本語・英語に対応。英語報告書は日本語版0.1.0に対応。
 
 PDF自身のSHA-256は、自己参照を避けて同梱のSHA256SUMS.txtおよび版・公開情報ページに記録する。固定された配布版の対応コミットはGitHubのタグ・Releaseに記録する。ReleaseおよびDOIは本書の公開時点では作成していない。

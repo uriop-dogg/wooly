@@ -62,6 +62,7 @@ function t(source){if(language==='ja')return source;const trimmed=source.trim();
 function text(element,source){dynamicTexts.set(element,String(source));const value=t(String(source));if(element.textContent!==value)element.textContent=value;}
 function attr(element,name,source){let entries=dynamicAttrs.get(element);if(!entries){entries=new Map();dynamicAttrs.set(element,entries);}entries.set(name,source);element.setAttribute(name,t(source));}
 function setLanguage(value){language=value==='en'?'en':'ja';try{localStorage.setItem('negallel-language',language);}catch{}
+ for(const link of document.querySelectorAll('a[href="https://x.com/Fmajorflatseven"],a[href="https://x.com/Woolymusicurimp"]'))link.href=language==='en'?'https://x.com/Woolymusicurimp':'https://x.com/Fmajorflatseven';
  document.documentElement.lang=language;document.title=t(document.body.dataset?.pageTitle || (document.body.classList.contains('help-document')?'原理と使い方｜ネガレル':'ネガレル - Negallel -'));
  for(const [node,source] of staticTexts)if(node.isConnected)node.nodeValue=t(source);
  for(const [el,name,source] of staticAttrs)el.setAttribute(name,t(source));

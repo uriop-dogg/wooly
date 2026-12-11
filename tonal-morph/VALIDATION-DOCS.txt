@@ -1,0 +1,11 @@
+Documentation verification — 2026-12-12
+PASS 10 HTML pages: 669 local references and 456 image references resolve.
+PASS Japanese/English report reciprocal links.
+PASS Japanese X unchanged; English X uses Woolymusicurimp.
+PASS Octave Reference (Tonic) labels in both application pages.
+PASS 81 display equations identical between report editions.
+PASS numbered sections and JavaScript pseudocode correspond.
+PASS English manuscript contains no untranslated Japanese.
+Visual review: Japanese PDF 28 pages; English PDF 29 pages. All pages reviewed, with closer inspection of equations in sections 2.2, 8.1, 9.2 and pseudocode 16.2.
+Browser review: both illustrated tutorials, 390 px responsive layout, report math and language navigation.
+DSP implementation unchanged in this update.

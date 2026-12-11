@@ -67,3 +67,7 @@ footer{justify-content:flex-end}footer nav{flex-wrap:wrap;row-gap:8px}
 .mode-hint{font-size:11px;color:#555;margin-top:7px;line-height:1.5}.mode-pair select{width:200px}@media(max-width:600px){.question-row:nth-child(2) .answer-row.mode-pair{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);align-items:end;gap:7px}.mode-pair>span{align-self:center;padding-top:18px}}
 
 .version-info{font-size:11px;color:#555;margin-top:12px;line-height:1.6}footer nav{flex-wrap:wrap}
+
+.docs-nav{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 0;border-bottom:2px solid #111;margin-bottom:18px}
+
+.other-docs{font-size:12px;margin-top:8px}.other-docs summary{cursor:pointer}.other-docs nav{justify-content:center;gap:14px;margin:8px 0}

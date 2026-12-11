@@ -1,0 +1,1572 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tonal Morph Theory and Technical Report v0.1.0</title><link rel="stylesheet" href="report.css"></head><body><main><nav><a href="../en.html">App</a><a href="../tutorial-en.html">Tutorial</a><a href="../help-en.html">Technical Guide</a><a href="./index.html" lang="ja">日本語</a><a href="./Tonal_Morph_Theory_and_Technical_Report_EN.pdf">PDF</a><a href="https://github.com/uriop-dogg/wooly/blob/main/tonal-morph/theory/Tonal_Morph_Theory_and_Technical_Report_EN.md">Markdown</a><a href="../licenses.html">Licenses</a><a href="https://x.com/Woolymusicurimp">Wooly on X</a></nav><p class="notice">English edition of Japanese report v0.1.0 · December 12, 2026 · Wooly · CC BY 4.0</p><details><summary>Contents</summary><div class="toc"><a href="#section-2">Audio Transformation for Transposition, Modes, and Negative Harmony Using Parameterized Exponential Pitch-Class Coordinates</a><a href="#section-3">Document information</a><a href="#section-5">1. Central claim of this report</a><a href="#section-6">2. Continuous pitch class and the octave circle</a><a href="#section-10">3. Starting point of the discovery: <img class="inline-equation" src="./figures/math-109.svg" alt="M" style="width:1.189em;height:0.7725em"> and <img class="inline-equation" src="./figures/math-110.svg" alt="m" style="width:0.993em;height:0.5125em"> coordinates</a><a href="#section-14">4. Exponential morph coordinates</a><a href="#section-20">5. Transposition and generalized negative harmony</a><a href="#section-24">6. Two basic mappings that produce modal transformations</a><a href="#section-29">7. Cyclic mode transformation</a><a href="#section-38">8. Lifting circle mappings to actual frequency</a><a href="#section-42">9. Transforming the audio spectrum</a><a href="#section-47">10. Phase estimation and waveform reconstruction</a><a href="#section-52">11. Current application interaction model</a><a href="#section-57">12. Validation results</a><a href="#section-62">13. Significance and core contribution</a><a href="#section-68">14. Scope of interpretation</a><a href="#section-69">15. Current specification for reproducibility</a><a href="#section-70">16. Minimal implementation pseudocode</a><a href="#section-73">17. Future research</a><a href="#section-77">18. Figure-production specification</a><a href="#section-78">19. Glossary</a><a href="#section-79">20. References</a><a href="#section-80">21. Recommended citation</a><a href="#section-81">22. Revision history</a><a href="#section-83">Appendix A: Definition of scale error</a><a href="#section-84">Appendix B: Eleven directions benefiting from a longer accuracy-prioritized path</a><a href="#section-85">Appendix C: Publication information</a></div></details><article><h1 id="section-1">Tonal Morph</h1>
+<h2 id="section-2">Audio Transformation for Transposition, Modes, and Negative Harmony Using Parameterized Exponential Pitch-Class Coordinates</h2>
+<p><strong>Theory and Technical Report</strong><br>
+<strong>Document version: 0.1.0 (English edition)</strong><br>
+<strong>Author: Wooly</strong><br>
+<strong>Publication date: December 12, 2026</strong></p>
+<hr>
+<h2 id="section-3">Document information</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Document type</td>
+<td>A living technical report integrating a theoretical proposal, numerical experiments, and the current application specification</td>
+</tr>
+<tr>
+<td>Audience</td>
+<td>Tonal Morph users, music-theory researchers, and developers in audio signal processing and music information processing</td>
+</tr>
+<tr>
+<td>Corresponding application</td>
+<td>Tonal Morph v0.1.0 (published December 12, 2026)</td>
+</tr>
+<tr>
+<td>SHA-256 of the ZIP examined during research</td>
+<td><code>e936b414a2ebdc74149a07d6e7fe3ba3c7060ca3f9242f3a32f7bc1afc21df00</code></td>
+</tr>
+<tr>
+<td>Implementation status</td>
+<td>Simple mode supports shortest-path transformations among seven modes, transposition, and generalized pitch-class-circle reflection</td>
+</tr>
+<tr>
+<td>Revision policy</td>
+<td>Distinguish changes to theory, implementation, numerical validation, and perceptual evaluation</td>
+</tr>
+<tr>
+<td>Licenses</td>
+<td>Source code: MIT License; report and original figures by the author: CC BY 4.0</td>
+</tr>
+</tbody>
+</table>
+<h3 id="section-4">Licenses</h3>
+<p>Copyright © 2026 Wooly.</p>
+<ul>
+<li>Tonal Morph source code is distributed under the <strong>MIT License</strong> in <code>LICENSE</code> in the application folder.</li>
+<li>Unless stated otherwise, this report and original figures created by Wooly are licensed under <strong>Creative Commons Attribution 4.0 International (CC BY 4.0)</strong>. Reuse requires appropriate attribution, the work's title, a license link, and an indication of any changes.</li>
+<li>Third-party libraries, fonts, quotations, images, audio, and other material retain their own licenses or rights conditions. This notice does not grant rights that Wooly does not hold.</li>
+<li>User-supplied audio and transformed output derived from it are outside the scope of both the source-code and report licenses. Copyright and other rights applicable to the source material still apply.</li>
+</ul>
+<p>Official CC BY 4.0 URL: <a href="https://creativecommons.org/licenses/by/4.0/">https://creativecommons.org/licenses/by/4.0/</a></p>
+<blockquote>
+<p><strong>Abstract</strong><br>
+Tonal Morph directly remaps short-time Fourier transform (STFT) amplitudes using a continuous pitch-class coordinate, rather than recognizing frequencies as notes and replacing those notes. Octave-equivalent frequencies are represented as continuous positions on a circle, which is deformed by a small number of parameters derived from exponential functions. A Griffin–Lim-family phase-estimation method reconstructs audio from the transformed amplitude spectrum. Without an intermediate MIDI score or transcription, this produces audio that perceptually evokes transposition, modal changes, and negative harmony while retaining some of the original temporal structure.</p>
+</blockquote>
+<hr>
+<h2 id="section-5">1. Central claim of this report</h2>
+<p>Tonal Morph does not implement music-theoretic pitch-class operations simply as discrete note-substitution rules. Its central proposal unifies three stages:</p>
+<ol>
+<li>Map frequencies onto a continuous pitch-class circle with octave equivalence.</li>
+<li>Continuously deform that circle using parameterized coordinates with exponential density.</li>
+<li>Apply the deformation directly to STFT amplitudes and reconstruct a waveform through phase estimation.</li>
+</ol>
+<p>“Approximation” here is not merely a distance in cents from target notes in twelve-tone equal temperament (12-EDO). Nor does it mean exact agreement with a new arrangement performed in another key or mode. This report uses <strong>perceptual approximation</strong> to mean:</p>
+<blockquote>
+<p>Constructing audio through spectral transformation that sufficiently evokes the target key, mode, or reflected harmonic relationships, while retaining some temporal characteristics, articulation, rhythm, and timbre of the original audio.</p>
+</blockquote>
+<p>After listening to transformations of multiple pieces, the author considers the current method to have reached a level that offers listeners an interesting musical experience, beyond a numerical demonstration. This judgment motivates the research, but remains the author's empirical assessment and is distinct from future controlled listening experiments.</p>
+<p>Evaluation must distinguish at least three levels:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Question</th>
+<th>Current status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Numerical accuracy at scale points</td>
+<td>How many cents separate the transformed pitch-class set from the target mode?</td>
+<td>Shortest paths in all 42 directions numerically validated</td>
+</tr>
+<tr>
+<td>Amplitude-remapping implementation</td>
+<td>Are STFT amplitudes remapped according to the defined mapping?</td>
+<td>Inverse mappings, interpolation, and audio output automatically tested</td>
+</tr>
+<tr>
+<td>Perceptual musical effect</td>
+<td>Are the musical character, mode, and reflection perceived musically?</td>
+<td>Promising in the author's listening examples; systematic listening experiments remain future work</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="section-6">2. Continuous pitch class and the octave circle</h2>
+<h3 id="section-7">2.1 Pitch represented by logarithmic frequency</h3>
+<p>For positive frequency <img class="inline-equation" src="./figures/math-084.svg" alt="f" style="width:0.622em;height:1.0295em"> and reference frequency <img class="inline-equation" src="./figures/math-172.svg" alt="f_0" style="width:1.048em;height:1.0295em">, define logarithmic frequency as</p>
+<p><img class="equation" src="./figures/math-001.svg" alt="
+x=\log_2\frac{f}{f_0}
+" style="width:5.8295em;height:2.57em"></p>
+<p>Doubling the frequency gives</p>
+<p><img class="equation" src="./figures/math-002.svg" alt="
+\log_2\frac{2f}{f_0}=x+1
+" style="width:7.917500000000001em;height:2.57em"></p>
+<p>Thus, identifying pitches separated by octaves, the pitch-class position is the fractional part</p>
+<p><img class="equation" src="./figures/math-003.svg" alt="
+h=\{x\}=x-\lfloor x\rfloor\in[0,1)
+" style="width:12.9em;height:1.131em"></p>
+<p>This report calls this quantity <strong>continuous pitch class</strong>.</p>
+<p>The circular representation is consistent with the psychoacoustic distinction between pitch height and pitch chroma, the quality that repeats within each octave. Shepard experimentally demonstrated circularity in relative-pitch judgments and discussed why a simple line is insufficient to represent perceived pitch. The particular exponential coordinates and audio transformation defined here, however, are the construction proposed in this research.</p>
+<h3 id="section-8">2.2 What “pitch class” means in this report</h3>
+<p>The Japanese term translated here as pitch class is not restricted to note spelling in classical theory or a role in functional harmony. Names such as C, C♯/D♭, and D are <strong>discrete display labels</strong> for 12-EDO positions within the continuous quantity <img class="inline-equation" src="./figures/math-208.svg" alt="h" style="width:0.6515em;height:0.7975em">.</p>
+<p>The same framework therefore accommodates:</p>
+<ul>
+<li>Tuning with A4 other than 440 Hz</li>
+<li>Fractional-cent offsets from 12-EDO notes</li>
+<li>Just-intonation ratios</li>
+<li>Microtones</li>
+<li>Continuous pitch positions between 12-EDO note labels</li>
+</ul>
+<p>For example, a frequency ratio <img class="inline-equation" src="./figures/math-087.svg" alt="r" style="width:0.51em;height:0.5125em"> relative to the reference has pitch-class position</p>
+<p><img class="equation" src="./figures/math-004.svg" alt="
+h=\{\log_2 r\}
+" style="width:5.9295em;height:1.131em"></p>
+<p>The position in cents, measured upward around the circle from the reference, is</p>
+<p><img class="equation" src="./figures/math-005.svg" alt="
+c_{\mathrm{ref}}=1200h\qquad (0\le c_{\mathrm{ref}}&lt;1200)
+" style="width:16.51em;height:1.131em"></p>
+<p>This is a <strong>position relative to the reference</strong>, not itself the deviation from the nearest 12-EDO note. Define the index of the nearest 12-EDO note as</p>
+<p><img class="equation" src="./figures/math-006.svg" alt="
+q=\left\lfloor 12h+\frac12\right\rfloor\pmod {12}
+" style="width:13.4215em;height:2.714em"></p>
+<p>Its signed deviation can then be written, for example, as</p>
+<p><img class="equation" src="./figures/math-007.svg" alt="
+\delta_{\mathrm{12EDO}}
+=1200\left(\left\{h-\frac q{12}+\frac12\right\}-\frac12\right)
+" style="width:19.0515em;height:2.714em"></p>
+<p>The usual range is <img class="inline-equation" src="./figures/math-088.svg" alt="-50\le\delta_{\mathrm{12EDO}}&lt;50" style="width:9.334em;height:0.9985000000000002em"> cents. At an exact halfway position of 50 cents, these equations round to the upper note.</p>
+<h3 id="section-9">2.3 Distinguishing the circle from actual frequency</h3>
+<p>Continuous pitch class <img class="inline-equation" src="./figures/math-208.svg" alt="h" style="width:0.6515em;height:0.7975em"> is a position on the circle, not an actual frequency. Returning to actual frequency requires the integer octave number</p>
+<p><img class="equation" src="./figures/math-008.svg" alt="
+n=\left\lfloor\log_2\frac{f}{f_0}\right\rfloor
+" style="width:7.18em;height:2.714em"></p>
+<p>and the reconstruction</p>
+<p><img class="equation" src="./figures/math-009.svg" alt="
+f=f_0\,2^{n+h}
+" style="width:5.5905em;height:1.254em"></p>
+<p>This research distinguishes <strong>a mapping on the circle</strong> from <strong>the implementation rule that lifts it into a particular octave interval</strong>. This distinction is essential to within-octave cyclic transposition, ordinary frequency transposition, and fixed-octave mode transformations.</p>
+<hr>
+<h2 id="section-10">3. Starting point of the discovery: <img class="inline-equation" src="./figures/math-109.svg" alt="M" style="width:1.189em;height:0.7725em"> and <img class="inline-equation" src="./figures/math-110.svg" alt="m" style="width:0.993em;height:0.5125em"> coordinates</h2>
+<h3 id="section-11">3.1 Pitch-class coordinates that return toward frequency ratios</h3>
+<p>The conventional continuous pitch class <img class="inline-equation" src="./figures/math-208.svg" alt="h" style="width:0.6515em;height:0.7975em"> is uniformly spaced in logarithmic frequency. Consider instead these two functions:</p>
+<p><img class="equation" src="./figures/math-010.svg" alt="
+M(h)=2^h-1
+" style="width:7.298em;height:1.305em"></p>
+<p><img class="equation" src="./figures/math-011.svg" alt="
+m(h)=2\left(1-2^{-h}\right)
+" style="width:9.515em;height:1.4175em"></p>
+<p>Both are strictly increasing and satisfy</p>
+<p><img class="equation" src="./figures/math-012.svg" alt="
+M(0)=m(0)=0,\qquad M(1)=m(1)=1
+" style="width:20.078em;height:1.131em"></p>
+<p>The <img class="inline-equation" src="./figures/math-109.svg" alt="M" style="width:1.189em;height:0.7725em"> coordinate returns the logarithmically equalized pitch positions toward a frequency-ratio representation; <img class="inline-equation" src="./figures/math-110.svg" alt="m" style="width:0.993em;height:0.5125em"> is its reflected counterpart.</p>
+<h3 id="section-12">3.2 Equal divisions produce rational ratios</h3>
+<p>Divide the <img class="inline-equation" src="./figures/math-109.svg" alt="M" style="width:1.189em;height:0.7725em"> coordinate into <img class="inline-equation" src="./figures/math-196.svg" alt="n" style="width:0.6785em;height:0.5125em"> equal parts:</p>
+<p><img class="equation" src="./figures/math-013.svg" alt="
+M(h_k)=\frac{k}{n}
+" style="width:5.916em;height:2.338em"></p>
+<p>Then</p>
+<p><img class="equation" src="./figures/math-014.svg" alt="
+2^{h_k}=1+\frac{k}{n}
+" style="width:6.115em;height:2.338em"></p>
+<p>Equal divisions in this coordinate therefore give low-order rational frequency ratios directly.</p>
+<p>Similarly,</p>
+<p><img class="equation" src="./figures/math-015.svg" alt="
+m(h_k)=\frac{k}{n}
+" style="width:5.7205em;height:2.338em"></p>
+<p>implies</p>
+<p><img class="equation" src="./figures/math-016.svg" alt="
+2^{h_k}=\frac{2n}{2n-k}
+" style="width:6.703999999999999em;height:2.387em"></p>
+<p>These expressions describe the corresponding ratios.</p>
+<p>Representative examples follow.</p>
+<table>
+<thead>
+<tr>
+<th>Coordinate</th>
+<th style="text-align:right">Divisions</th>
+<th>Ratios in one octave (including endpoint 2)</th>
+<th>Musical interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img class="inline-equation" src="./figures/math-109.svg" alt="M" style="width:1.189em;height:0.7725em"></td>
+<td style="text-align:right">3</td>
+<td><img class="inline-equation" src="./figures/math-098.svg" alt="1,\,4/3,\,5/3,\,2" style="width:6.600499999999999em;height:1.131em"></td>
+<td>An inversion of a major triad</td>
+</tr>
+<tr>
+<td><img class="inline-equation" src="./figures/math-110.svg" alt="m" style="width:0.993em;height:0.5125em"></td>
+<td style="text-align:right">3</td>
+<td><img class="inline-equation" src="./figures/math-100.svg" alt="1,\,6/5,\,3/2,\,2" style="width:6.600499999999999em;height:1.131em"></td>
+<td>A minor triad</td>
+</tr>
+<tr>
+<td><img class="inline-equation" src="./figures/math-109.svg" alt="M" style="width:1.189em;height:0.7725em"></td>
+<td style="text-align:right">4</td>
+<td><img class="inline-equation" src="./figures/math-102.svg" alt="1,\,5/4,\,3/2,\,7/4,\,2" style="width:8.9895em;height:1.131em"></td>
+<td>A major-triad-based tetrad with the harmonic seventh</td>
+</tr>
+<tr>
+<td><img class="inline-equation" src="./figures/math-110.svg" alt="m" style="width:0.993em;height:0.5125em"></td>
+<td style="text-align:right">4</td>
+<td><img class="inline-equation" src="./figures/math-104.svg" alt="1,\,8/7,\,4/3,\,8/5,\,2" style="width:8.9895em;height:1.131em"></td>
+<td>The circle-reflected counterpart of the preceding arrangement</td>
+</tr>
+</tbody>
+</table>
+<p>This phenomenon inspired Tonal Morph. In equal temperament, equal divisions of an octave mean equal divisions of logarithmic frequency <img class="inline-equation" src="./figures/math-208.svg" alt="h" style="width:0.6515em;height:0.7975em">. Changing the coordinate itself makes just-intonation-like rational chords appear as equal divisions.</p>
+<h3 id="section-13">3.3 Unifying <img class="inline-equation" src="./figures/math-109.svg" alt="M" style="width:1.189em;height:0.7725em">, <img class="inline-equation" src="./figures/math-208.svg" alt="h" style="width:0.6515em;height:0.7975em">, and <img class="inline-equation" src="./figures/math-110.svg" alt="m" style="width:0.993em;height:0.5125em"> in one family</h3>
+<p>The coordinates <img class="inline-equation" src="./figures/math-109.svg" alt="M" style="width:1.189em;height:0.7725em"> and <img class="inline-equation" src="./figures/math-110.svg" alt="m" style="width:0.993em;height:0.5125em"> become special cases of the exponential family defined in the next section:</p>
+<p><img class="equation" src="./figures/math-017.svg" alt="
+X_{+1}=M,\qquad X_0=h,\qquad X_{-1}=m
+" style="width:18.4265em;height:1.0205em"></p>
+<p>This unification permits continuous exploration between major and minor, and beyond, starting from coordinates that generate just-intonation-like chords.</p>
+<hr>
+<h2 id="section-14">4. Exponential morph coordinates</h2>
+<h3 id="section-15">4.1 Basic exponential mapping</h3>
+<p>For a real parameter <img class="inline-equation" src="./figures/math-216.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em">, define a function on <img class="inline-equation" src="./figures/math-112.svg" alt="[0,1]" style="width:2.263em;height:1.131em"> by</p>
+<p><img class="equation" src="./figures/math-018.svg" alt="
+X_V(x)=
+\begin{cases}
+\dfrac{2^{Vx}-1}{2^V-1}, &amp; V\neq0,\\[8pt]
+x, &amp; V=0
+\end{cases}
+" style="width:14.5695em;height:4.905em"></p>
+<p>Its inverse is</p>
+<p><img class="equation" src="./figures/math-019.svg" alt="
+I_V(y)=
+\begin{cases}
+\dfrac{\log_2\!\left(1+(2^V-1)y\right)}{V}, &amp; V\neq0,\\[8pt]
+y, &amp; V=0
+\end{cases}
+" style="width:19.9385em;height:4.94em"></p>
+<p>These definitions include the identity at zero.</p>
+<p>For <img class="inline-equation" src="./figures/math-129.svg" alt="V\neq0" style="width:2.944em;height:1.053em">,</p>
+<p><img class="equation" src="./figures/math-020.svg" alt="
+X_V'(x)=\frac{V\ln2\,2^{Vx}}{2^V-1}>0
+" style="width:11.9305em;height:2.6425em"></p>
+<p>so <img class="inline-equation" src="./figures/math-206.svg" alt="X_V" style="width:1.6454999999999997em;height:0.96em"> is strictly increasing and never reverses direction. At the endpoints,</p>
+<p><img class="equation" src="./figures/math-021.svg" alt="
+X_V(0)=0,\qquad X_V(1)=1
+" style="width:13.0965em;height:1.131em"></p>
+<p>always holds.</p>
+<h3 id="section-16">4.2 Harmonic Value <img class="inline-equation" src="./figures/math-216.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"></h3>
+<p>The parameter <img class="inline-equation" src="./figures/math-216.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"> controls the direction and strength of the exponential pitch-class density. This research calls it <strong>Harmonic Value</strong>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right"><img class="inline-equation" src="./figures/math-216.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"></th>
+<th>Coordinate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-118.svg" alt="+1" style="width:1.4455em;height:0.8459999999999999em"></td>
+<td><img class="inline-equation" src="./figures/math-119.svg" alt="M(h)=2^h-1" style="width:7.298em;height:1.2485em"></td>
+</tr>
+<tr>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-120.svg" alt="0" style="width:0.5655em;height:0.7785em"></td>
+<td>Conventional logarithmic pitch class <img class="inline-equation" src="./figures/math-208.svg" alt="h" style="width:0.6515em;height:0.7975em"></td>
+</tr>
+<tr>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-122.svg" alt="-1" style="width:1.4455em;height:0.8459999999999999em"></td>
+<td><img class="inline-equation" src="./figures/math-123.svg" alt="m(h)=2(1-2^{-h})" style="width:9.17em;height:1.2485em"></td>
+</tr>
+</tbody>
+</table>
+<p>No claim is made that musical “brightness” increases monotonically as <img class="inline-equation" src="./figures/math-216.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"> grows without bound. It is useful as a deformation axis including major/minor coloration, but is not psychological brightness itself. Optimized mode transformations can require values beyond ±4. The current Advanced view permits <img class="inline-equation" src="./figures/math-126.svg" alt="-16\le V\le16" style="width:7.0295000000000005em;height:0.9285em">.</p>
+<h3 id="section-17">4.3 A real-line lift with joining position ι</h3>
+<p>Let ι (iota) rotate the joining position of the exponential density. For real <img class="inline-equation" src="./figures/math-127.svg" alt="u" style="width:0.647em;height:0.5125em">, define</p>
+<p><img class="equation" src="./figures/math-022.svg" alt="
+L_{V,\iota}(u)
+=
+\lfloor u-\iota\rfloor
++X_V\!\left(\{u-\iota\}\right)
+" style="width:15.9255em;height:1.1735em"></p>
+<p>The inverse lift is</p>
+<p><img class="equation" src="./figures/math-023.svg" alt="
+Q_{V,\iota}(y)
+=
+\iota+\lfloor y\rfloor
++I_V\!\left(\{y\}\right)
+" style="width:13.549000000000001em;height:1.1735em"></p>
+<p>These lifts are related by inversion.</p>
+<p>The lift <img class="inline-equation" src="./figures/math-128.svg" alt="L_{V,\iota}" style="width:1.985em;height:1.0975em"> satisfies</p>
+<p><img class="equation" src="./figures/math-024.svg" alt="
+L_{V,\iota}(u+1)=L_{V,\iota}(u)+1
+" style="width:12.4295em;height:1.1735em"></p>
+<p>It is therefore a degree-one lift of a circle map to the real line. Values are continuous at the joining point, although for general <img class="inline-equation" src="./figures/math-129.svg" alt="V\neq0" style="width:2.944em;height:1.053em"> the left and right derivatives need not agree. The coordinate is continuous and monotone on the circle, but generally only piecewise smooth.</p>
+<p>The application labels ι the inversion parameter (Japanese: inversion coefficient), because changing it can produce pitch-class correspondences resembling chord inversions. Mathematically, it specifies the joining position or phase of the exponential density, rather than solely a conventional chord inversion. It is distinct from the reflection controlled by σ.</p>
+<h3 id="section-18">4.4 The four-variable morph coordinate</h3>
+<p>Represent a coordinate state by</p>
+<p><img class="equation" src="./figures/math-025.svg" alt="
+p=(V,\sigma,\tau,\iota)
+" style="width:6.968000000000001em;height:1.131em"></p>
+<p>where</p>
+<p><img class="equation" src="./figures/math-026.svg" alt="
+V\in\mathbb R,\qquad
+\sigma\in\{+1,-1\},\qquad
+\tau\in\mathbb R/\mathbb Z,\qquad
+\iota\in\mathbb R/\mathbb Z
+" style="width:25.9455em;height:1.131em"></p>
+<p>specifies the parameter domains.</p>
+<p>First shift the input pitch class <img class="inline-equation" src="./figures/math-208.svg" alt="h" style="width:0.6515em;height:0.7975em"> to</p>
+<p><img class="equation" src="./figures/math-027.svg" alt="
+u_p(h)=\{\sigma(h-\tau)\}
+" style="width:9.46em;height:1.1735em"></p>
+<p>and define the coordinate function as</p>
+<p><img class="equation" src="./figures/math-028.svg" alt="
+C_p(h)
+=L_{V,\iota}\!\left(u_p(h)\right)-L_{V,\iota}(0)
+" style="width:14.6985em;height:1.1735em"></p>
+<p>The inverse coordinate is</p>
+<p><img class="equation" src="./figures/math-029.svg" alt="
+C_p^{-1}(z)
+=
+\left\{
+\tau+\sigma\,
+Q_{V,\iota}\!\left(L_{V,\iota}(0)+z\right)
+\right\}
+" style="width:17.212em;height:1.4345em"></p>
+<p>This completes the coordinate pair.</p>
+<p>For source state <img class="inline-equation" src="./figures/math-131.svg" alt="p_a" style="width:1.086em;height:0.7195em"> and target state <img class="inline-equation" src="./figures/math-132.svg" alt="p_b" style="width:1.006em;height:0.7195em">, the basic Tonal Morph mapping is</p>
+<p><img class="equation" src="./figures/math-030.svg" alt="
+T_{p_a\to p_b}(h)
+=C_{p_b}^{-1}\!\left(C_{p_a}(h)\right)
+" style="width:12.191em;height:1.4345em"></p>
+<p>Its inverse is obtained simply by exchanging the parameter pair:</p>
+<p><img class="equation" src="./figures/math-031.svg" alt="
+T_{p_a\to p_b}^{-1}=T_{p_b\to p_a}
+" style="width:7.575999999999999em;height:1.4345em"></p>
+<h3 id="section-19">4.5 Roles of the parameters</h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Name</th>
+<th>Mathematical role</th>
+<th>Musical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img class="inline-equation" src="./figures/math-216.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"></td>
+<td>Harmonic Value</td>
+<td>Direction and strength of exponential density</td>
+<td>Major/minor character, mode shape, chord color</td>
+</tr>
+<tr>
+<td>ι</td>
+<td>Inversion parameter</td>
+<td>Joining position or phase of exponential density</td>
+<td>Scale shaping and inversion-like correspondences</td>
+</tr>
+<tr>
+<td>τ</td>
+<td>Tonal position / transposition amount</td>
+<td>Rotation of the circle</td>
+<td>Transposition and relocation of reflection</td>
+</tr>
+<tr>
+<td>σ</td>
+<td>Reflection</td>
+<td>Preserve or reverse orientation</td>
+<td>Switch between ordinary orientation and negative harmony</td>
+</tr>
+</tbody>
+</table>
+<p>For a <strong>single direct transformation</strong> changing only <img class="inline-equation" src="./figures/math-216.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"> and ι, the mapping is continuous and monotone on the pitch-class circle and fixes the global origin <img class="inline-equation" src="./figures/math-205.svg" alt="h=0" style="width:2.7255em;height:0.8779999999999999em">, so its usual lift to actual frequency is also continuous at octave endpoints. Lifting a τ rotation or σ reflection into a fixed octave interval can, however, introduce wrap discontinuities in actual frequency, even though the circle map is single-valued and continuous. Moreover, <strong>cyclic mode transformations composing several locally re-referenced maps</strong> may not fix the global origin exactly, even when each basic mapping uses only <img class="inline-equation" src="./figures/math-216.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"> and ι. Section 8.1 discusses this boundary issue.</p>
+<hr>
+<h2 id="section-20">5. Transposition and generalized negative harmony</h2>
+<h3 id="section-21">5.1 Within-octave cyclic transposition</h3>
+<p>A rotation on the pitch-class circle is</p>
+<p><img class="equation" src="./figures/math-032.svg" alt="
+R_\tau(h)=\{h+\tau\}
+" style="width:8.157em;height:1.131em"></p>
+<p>It is single-valued on the circle, not a multivalued function. When lifted into the fixed octave interval <img class="inline-equation" src="./figures/math-137.svg" alt="[f_0 2^n,f_0 2^{n+1})" style="width:6.654999999999999em;height:1.226em">, a position passing the upper endpoint wraps to the lower endpoint of that same interval. The application calls this <strong>within-octave cyclic transposition</strong>.</p>
+<h3 id="section-22">5.2 Ordinary frequency transposition</h3>
+<p>Multiplying all actual frequencies by <img class="inline-equation" src="./figures/math-217.svg" alt="2^\tau" style="width:1.073em;height:0.7555em"> is called <strong>ordinary frequency transposition</strong>:</p>
+<p><img class="equation" src="./figures/math-033.svg" alt="
+f'=f\,2^\tau
+" style="width:4.3885em;height:1.147em"></p>
+<p>This method crosses octave boundaries freely, rather than wrapping from one endpoint to the other within a fixed interval.</p>
+<h3 id="section-23">5.3 General pitch-class-circle reflection</h3>
+<p>This research treats negative harmony as a general reflection of the pitch-class circle,</p>
+<p><img class="equation" src="./figures/math-034.svg" alt="
+N_a(h)=\{a-h\}
+" style="width:8.2295em;height:1.131em"></p>
+<p>rather than restricting it to a particular fixed axis.</p>
+<p>Combining reflection about the origin (σ=-1) with rotation τ in Tonal Morph gives</p>
+<p><img class="equation" src="./figures/math-035.svg" alt="
+h'=\{-h+\tau\}
+" style="width:7.1045em;height:1.198em"></p>
+<p>Thus <img class="inline-equation" src="./figures/math-139.svg" alt="a=\tau" style="width:2.692em;height:0.7525em"> constructs any <img class="inline-equation" src="./figures/math-140.svg" alt="N_a" style="width:1.4255em;height:0.9505000000000001em">. Its geometric fixed points are the two antipodal circle positions satisfying <img class="inline-equation" src="./figures/math-141.svg" alt="2h=a\pmod1" style="width:7.974000000000001em;height:1.131em">.</p>
+<p>Rules commonly presented as negative harmony often fix the reflection position to one particular tonal relationship. This method includes such rules as special cases of general pitch-class-circle reflection. Exponential deformation or mode mappings can also precede reflection, allowing continuous audio transformations beyond simple pitch-class reflection.</p>
+<hr>
+<h2 id="section-24">6. Two basic mappings that produce modal transformations</h2>
+<h3 id="section-25">6.1 The seven modes considered</h3>
+<p>Set the common tonic to zero and express positions in 12-EDO semitones.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Semitone set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ionian</td>
+<td>0, 2, 4, 5, 7, 9, 11</td>
+</tr>
+<tr>
+<td>Dorian</td>
+<td>0, 2, 3, 5, 7, 9, 10</td>
+</tr>
+<tr>
+<td>Phrygian</td>
+<td>0, 1, 3, 5, 7, 8, 10</td>
+</tr>
+<tr>
+<td>Lydian</td>
+<td>0, 2, 4, 6, 7, 9, 11</td>
+</tr>
+<tr>
+<td>Mixolydian</td>
+<td>0, 2, 4, 5, 7, 9, 10</td>
+</tr>
+<tr>
+<td>Aeolian</td>
+<td>0, 2, 3, 5, 7, 8, 10</td>
+</tr>
+<tr>
+<td>Locrian</td>
+<td>0, 1, 3, 5, 6, 8, 10</td>
+</tr>
+</tbody>
+</table>
+<h3 id="section-26">6.2 Mapping A found by numerical search</h3>
+<p>Let <img class="inline-equation" src="./figures/math-166.svg" alt="A" style="width:0.8484999999999999em;height:0.8100000000000002em"> map Ionian to Aeolian. The source and target <img class="inline-equation" src="./figures/math-147.svg" alt="(V,\iota)" style="width:2.6535em;height:1.131em"> values are:</p>
+<p><img class="equation" src="./figures/math-036.svg" alt="
+p_{I,A}=(-4.093270388803786,\ 0.875650258731518)
+" style="width:24.6715em;height:1.1765em"></p>
+<p><img class="equation" src="./figures/math-037.svg" alt="
+p_A=(2.931047940241621,\ 0.248391230279876)
+" style="width:23.166em;height:1.131em"></p>
+<p><img class="equation" src="./figures/math-038.svg" alt="
+A=T_{p_{I,A}\to p_A}
+" style="width:6.1395em;height:1.2115em"></p>
+<p>Across the seven 12-EDO scale notes, RMSE is approximately 0.707 cents and maximum single-note error approximately 1.234 cents.</p>
+<h3 id="section-27">6.3 Mapping P found by numerical search</h3>
+<p>Let <img class="inline-equation" src="./figures/math-203.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em"> map Ionian to Phrygian:</p>
+<p><img class="equation" src="./figures/math-039.svg" alt="
+p_{I,P}=(4.073475503695127,\ 0.457685542662845)
+" style="width:23.792em;height:1.1735em"></p>
+<p><img class="equation" src="./figures/math-040.svg" alt="
+p_P=(-2.917211103405939,\ 0.001604653043310)
+" style="width:24.0465em;height:1.131em"></p>
+<p><img class="equation" src="./figures/math-041.svg" alt="
+P=T_{p_{I,P}\to p_P}
+" style="width:6.142em;height:1.172em"></p>
+<p>Across the seven 12-EDO scale notes, RMSE is approximately 0.610 cents and maximum single-note error approximately 1.110 cents.</p>
+<h3 id="section-28">6.4 An important interpretation</h3>
+<p>The Ionian-side parameters used by <img class="inline-equation" src="./figures/math-166.svg" alt="A" style="width:0.8484999999999999em;height:0.8100000000000002em"> differ from those used by <img class="inline-equation" src="./figures/math-203.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em">. This is therefore not a model representing seven modes as seven points on a single <img class="inline-equation" src="./figures/math-147.svg" alt="(V,\iota)" style="width:2.6535em;height:1.131em"> plane.</p>
+<p>The basic objects are two highly accurate <strong>inter-coordinate mappings</strong> <img class="inline-equation" src="./figures/math-220.svg" alt="A,P" style="width:2.201em;height:1.0295em">, their inverses, reference shifts, and compositions. The unusually high accuracy of Ionian↔Aeolian and Ionian↔Phrygian using few parameters led to the discovery of the cyclic structure in the next section.</p>
+<hr>
+<h2 id="section-29">7. Cyclic mode transformation</h2>
+<h3 id="section-30">7.1 Local reference shifts</h3>
+<p>Define the conjugated action of a circle mapping <img class="inline-equation" src="./figures/math-149.svg" alt="T" style="width:0.7965em;height:0.766em"> at reference position <img class="inline-equation" src="./figures/math-150.svg" alt="r\in[0,1)" style="width:4.282em;height:1.131em"> by</p>
+<p><img class="equation" src="./figures/math-042.svg" alt="
+T^{[r]}(h)
+=\left\{r+T\!\left(\{h-r\}\right)\right\}
+" style="width:13.1755em;height:1.35em"></p>
+<p>This defines the local-reference operation.</p>
+<p>It is not transposition of the entire actual-frequency axis. It changes the local origin used to compute exponential deformation while preserving the pitch-class set during re-referencing. The required reference positions relative to the tonic are</p>
+<p><img class="equation" src="./figures/math-043.svg" alt="
+r\in\left\{0,\frac5{12},\frac7{12},\frac{10}{12}\right\}
+" style="width:10.5515em;height:2.714em"></p>
+<p>For tonic C, these correspond to C, F, G, and B♭.</p>
+<h3 id="section-31">7.2 A heptagram-shaped cycle</h3>
+<p>Applying <img class="inline-equation" src="./figures/math-220.svg" alt="A,P" style="width:2.201em;height:1.0295em"> and their inverses to pitch-class sets with appropriate reference shifts produces the following seven-step cycle:</p>
+<p><img class="equation" src="./figures/math-044.svg" alt="
+\boxed{
+\mathrm{Ionian}
+\to\mathrm{Phrygian}
+\to\mathrm{Mixolydian}
+\to\mathrm{Locrian}
+\to\mathrm{Dorian}
+\to\mathrm{Lydian}
+\to\mathrm{Aeolian}
+\to\mathrm{Ionian}
+}
+" style="width:43.517em;height:1.6469999999999998em"></p>
+<p>Relative to the conventional modal rotation order</p>
+<p><img class="equation" src="./figures/math-045.svg" alt="
+I,\ Dor,\ Phr,\ Lyd,\ Mix,\ Aeo,\ Loc
+" style="width:17.164em;height:1.042em"></p>
+<p>the cycle advances by two vertices at a time, giving the same ordering as the star polygon <img class="inline-equation" src="./figures/math-082.svg" alt="\{7/2\}" style="width:2.828em;height:1.131em">.</p>
+<p><img class="diagram" src="./figures/en-flow-1.svg" alt="Seven-mode cycle"><span class="caption">Conceptual diagram rendered from the manuscript Mermaid flow</span></p>
+<h3 id="section-32">7.3 Forward edges</h3>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th style="text-align:right">Operation</th>
+<th style="text-align:right">Local reference</th>
+<th>Target</th>
+<th style="text-align:right">Single-step RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ionian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-203.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em"></td>
+<td style="text-align:right">0</td>
+<td>Phrygian</td>
+<td style="text-align:right">0.610 cent</td>
+</tr>
+<tr>
+<td>Phrygian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-204.svg" alt="A^{-1}" style="width:1.9645em;height:0.9435em"></td>
+<td style="text-align:right">5/12</td>
+<td>Mixolydian</td>
+<td style="text-align:right">1.377 cent</td>
+</tr>
+<tr>
+<td>Mixolydian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-203.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em"></td>
+<td style="text-align:right">5/12</td>
+<td>Locrian</td>
+<td style="text-align:right">0.610 cent</td>
+</tr>
+<tr>
+<td>Locrian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-204.svg" alt="A^{-1}" style="width:1.9645em;height:0.9435em"></td>
+<td style="text-align:right">10/12</td>
+<td>Dorian</td>
+<td style="text-align:right">1.377 cent</td>
+</tr>
+<tr>
+<td>Dorian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-204.svg" alt="A^{-1}" style="width:1.9645em;height:0.9435em"></td>
+<td style="text-align:right">7/12</td>
+<td>Lydian</td>
+<td style="text-align:right">1.377 cent</td>
+</tr>
+<tr>
+<td>Lydian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-203.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em"></td>
+<td style="text-align:right">7/12</td>
+<td>Aeolian</td>
+<td style="text-align:right">0.610 cent</td>
+</tr>
+<tr>
+<td>Aeolian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-204.svg" alt="A^{-1}" style="width:1.9645em;height:0.9435em"></td>
+<td style="text-align:right">0</td>
+<td>Ionian</td>
+<td style="text-align:right">1.377 cent</td>
+</tr>
+</tbody>
+</table>
+<p>Three edges use <img class="inline-equation" src="./figures/math-203.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em"> and four use re-referenced <img class="inline-equation" src="./figures/math-204.svg" alt="A^{-1}" style="width:1.9645em;height:0.9435em">; together they close the cycle.</p>
+<h3 id="section-33">7.4 Reverse edges</h3>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th style="text-align:right">Operation</th>
+<th style="text-align:right">Local reference</th>
+<th>Target</th>
+<th style="text-align:right">Single-step RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ionian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-166.svg" alt="A" style="width:0.8484999999999999em;height:0.8100000000000002em"></td>
+<td style="text-align:right">0</td>
+<td>Aeolian</td>
+<td style="text-align:right">0.707 cent</td>
+</tr>
+<tr>
+<td>Aeolian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-167.svg" alt="P^{-1}" style="width:2.0285em;height:0.9435em"></td>
+<td style="text-align:right">7/12</td>
+<td>Lydian</td>
+<td style="text-align:right">1.066 cent</td>
+</tr>
+<tr>
+<td>Lydian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-166.svg" alt="A" style="width:0.8484999999999999em;height:0.8100000000000002em"></td>
+<td style="text-align:right">7/12</td>
+<td>Dorian</td>
+<td style="text-align:right">0.707 cent</td>
+</tr>
+<tr>
+<td>Dorian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-166.svg" alt="A" style="width:0.8484999999999999em;height:0.8100000000000002em"></td>
+<td style="text-align:right">10/12</td>
+<td>Locrian</td>
+<td style="text-align:right">0.707 cent</td>
+</tr>
+<tr>
+<td>Locrian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-167.svg" alt="P^{-1}" style="width:2.0285em;height:0.9435em"></td>
+<td style="text-align:right">5/12</td>
+<td>Mixolydian</td>
+<td style="text-align:right">1.066 cent</td>
+</tr>
+<tr>
+<td>Mixolydian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-166.svg" alt="A" style="width:0.8484999999999999em;height:0.8100000000000002em"></td>
+<td style="text-align:right">5/12</td>
+<td>Phrygian</td>
+<td style="text-align:right">0.707 cent</td>
+</tr>
+<tr>
+<td>Phrygian</td>
+<td style="text-align:right"><img class="inline-equation" src="./figures/math-167.svg" alt="P^{-1}" style="width:2.0285em;height:0.9435em"></td>
+<td style="text-align:right">0</td>
+<td>Ionian</td>
+<td style="text-align:right">1.066 cent</td>
+</tr>
+</tbody>
+</table>
+<h3 id="section-34">7.5 Shortest paths</h3>
+<p>Let <img class="inline-equation" src="./figures/math-168.svg" alt="(i,j)" style="width:2.2395em;height:1.131em"> be vertex indices on the seven-cycle. Define forward and reverse distances as</p>
+<p><img class="equation" src="./figures/math-046.svg" alt="
+d_+=(j-i)\bmod7,
+\qquad
+d_-=(i-j)\bmod7
+" style="width:21.292em;height:1.131em"></p>
+<p>Because seven is odd, the two distances between distinct modes cannot tie. Choosing the smaller gives a unique shortest path of at most three edges. The current application uses this shortest path.</p>
+<h3 id="section-35">7.6 Numerical accuracy</h3>
+<p>Shortest paths in all 42 directions were checked against the seven-note 12-EDO scale sets.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align:right">Worst value</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scale RMSE</td>
+<td style="text-align:right">2.501315686 cent</td>
+<td>Lydian → Mixolydian</td>
+</tr>
+<tr>
+<td>Maximum single-note error</td>
+<td style="text-align:right">6.258432871 cent</td>
+<td>Lydian → Mixolydian</td>
+</tr>
+</tbody>
+</table>
+<p>This is numerical validation at a finite set of 12-EDO scale points, not an analytical error bound for the entire continuous mapping. Nevertheless, the worst single-note error is about 6.26 cents, indicating very accurate scale-point correspondence.</p>
+<h3 id="section-36">7.7 Research-side numerical experiment: seven-step composition</h3>
+<p>At each step, the approximate output of the preceding step was used directly, without replacing it with an ideal mode. Returning to Ionian after seven steps gave:</p>
+<table>
+<thead>
+<tr>
+<th>Direction</th>
+<th style="text-align:right">RMSE after seven steps</th>
+<th style="text-align:right">Maximum error after seven steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forward</td>
+<td style="text-align:right">0.921437347 cent</td>
+<td style="text-align:right">1.334733010 cent</td>
+</tr>
+<tr>
+<td>Reverse</td>
+<td style="text-align:right">1.332828219 cent</td>
+<td style="text-align:right">2.240224225 cent</td>
+</tr>
+</tbody>
+</table>
+<p>Errors do not increase proportionally with the number of steps; some cancel along the path. These values were recalculated as research-side experiments when preparing the report. Application tests cover shortest paths in all 42 directions; the seven-step cycle values are not a product-test guarantee.</p>
+<h3 id="section-37">7.8 Paths prioritizing scale-point accuracy</h3>
+<p>Between any two modes are two simple paths around the seven-cycle, one in each direction. Choosing by lower target scale-point RMSE instead of fewer steps improves the worst values across all 42 directions to:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align:right">Worst value, accuracy-prioritized paths</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scale RMSE</td>
+<td style="text-align:right">1.377105423 cent</td>
+</tr>
+<tr>
+<td>Maximum single-note error</td>
+<td style="text-align:right">2.924413612 cent</td>
+</tr>
+</tbody>
+</table>
+<p>In 11 of the 42 directions, the longer path gives smaller scale-point errors. However, accurate scale points alone do not ensure a natural deformation of the continuous spectrum between them. The current application uses shortest paths to limit the number of mappings and avoid unnecessary complexity between scale points. Accuracy-prioritized paths remain research results and are not implemented in the application.</p>
+<hr>
+<hr>
+<h2 id="section-38">8. Lifting circle mappings to actual frequency</h2>
+<h3 id="section-39">8.1 Fixed octave numbers and boundary considerations</h3>
+<p>For reference frequency <img class="inline-equation" src="./figures/math-172.svg" alt="f_0" style="width:1.048em;height:1.0295em">, define</p>
+<p><img class="equation" src="./figures/math-047.svg" alt="
+x=\log_2\frac{f}{f_0},\qquad
+n=\lfloor x\rfloor,\qquad
+h=x-n
+" style="width:20.068em;height:2.57em"></p>
+<p>If <img class="inline-equation" src="./figures/math-183.svg" alt="\mathcal M" style="width:1.3585em;height:0.8539999999999999em"> is the composed mode mapping on the circle, applying only the modal transformation yields</p>
+<p><img class="equation" src="./figures/math-049.svg" alt="
+f'=f_0\,2^{n+\mathcal M(h)}
+" style="width:7.547em;height:1.299em"></p>
+<p>as the output frequency.</p>
+<p>Crucially, the integer octave number <img class="inline-equation" src="./figures/math-196.svg" alt="n" style="width:0.6785em;height:0.5125em"> is not updated when a local mode-map reference shifts to C, F, G, B♭, or another position. Local reference shifts are used only in conjugation on the pitch-class circle; actual frequencies return to the fixed octave intervals defined by the initial <img class="inline-equation" src="./figures/math-172.svg" alt="f_0" style="width:1.048em;height:1.0295em">.</p>
+<p>This is an implementation rule adopted for audio transformation, not the unique lift determined automatically by the circle mapping. It returns output to the interval with octave number <img class="inline-equation" src="./figures/math-196.svg" alt="n" style="width:0.6785em;height:0.5125em"> obtained from the original fixed reference. However, <strong>continuity on the circle and continuity on the actual-frequency axis are different conditions</strong>.</p>
+<p>The implementation normalizes <img class="inline-equation" src="./figures/math-177.svg" alt="\mathcal M(h)" style="width:2.8905em;height:1.131em"> to a representative in <img class="inline-equation" src="./figures/math-175.svg" alt="[0,1)" style="width:2.389em;height:1.131em"> at every step. Composing basic mappings with local reference shifts may produce a circle map that does not fix the initial global origin <img class="inline-equation" src="./figures/math-205.svg" alt="h=0" style="width:2.7255em;height:0.8779999999999999em"> exactly. Even if the circle mapping is continuous, its representative wraps from one to zero where it crosses the origin. In</p>
+<p><img class="equation" src="./figures/math-049.svg" alt="
+f'=f_0\,2^{n+\mathcal M(h)}
+" style="width:7.547em;height:1.299em"></p>
+<p>using this representative while holding <img class="inline-equation" src="./figures/math-196.svg" alt="n" style="width:0.6785em;height:0.5125em"> fixed wraps actual frequency across an octave boundary at that position, creating a discontinuity on the ordinary real line.</p>
+<p>For example, the current shortest-path Ionian-to-Mixolydian composition gives</p>
+<p><img class="equation" src="./figures/math-050.svg" alt="
+1200\,\mathcal M(0)=1198.1564821919906\ \mathrm{cent}
+" style="width:19.0505em;height:1.131em"></p>
+<p>which is approximately <img class="inline-equation" src="./figures/math-179.svg" alt="-1.843518" style="width:5.154em;height:0.8585em"> cents from the origin in circular distance. Ionian to Dorian gives approximately <img class="inline-equation" src="./figures/math-180.svg" alt="+0.135752" style="width:5.154em;height:0.8575000000000002em"> cents. Thus, not updating <img class="inline-equation" src="./figures/math-196.svg" alt="n" style="width:0.6785em;height:0.5125em"> during local reference shifts does not guarantee boundary continuity in actual frequency for general composed mode mappings.</p>
+<p>An alternative that strictly requires actual-frequency continuity can use a continuous real-valued lift satisfying <img class="inline-equation" src="./figures/math-182.svg" alt="\widetilde{\mathcal M}(h+1)=\widetilde{\mathcal M}(h)+1" style="width:11.186em;height:1.4695em">. That permits output outside the fixed octave interval and differs from the current application rule. This report describes the current method as <strong>continuous on the pitch-class circle, but using fixed intervals that may introduce wrap boundaries in actual frequency</strong>.</p>
+<h3 id="section-40">8.2 Processing order in Simple mode</h3>
+<p>Simple mode performs the circular operations in this order:</p>
+<ol>
+<li>Cyclic mode transformation <img class="inline-equation" src="./figures/math-183.svg" alt="\mathcal M" style="width:1.3585em;height:0.8539999999999999em"></li>
+<li>Reflection about the origin using σ</li>
+<li>Transposition using τ</li>
+</ol>
+<p>For within-octave cyclic transposition,</p>
+<p><img class="equation" src="./figures/math-051.svg" alt="
+h'=\{\sigma\mathcal M(h)+\tau\}
+" style="width:9.109em;height:1.198em"></p>
+<p><img class="equation" src="./figures/math-052.svg" alt="
+f'=f_0\,2^{n+h'}
+" style="width:6.186em;height:1.306em"></p>
+<p>For ordinary frequency transposition,</p>
+<p><img class="equation" src="./figures/math-053.svg" alt="
+h'=\{\sigma\mathcal M(h)\}
+" style="width:7.141499999999999em;height:1.198em"></p>
+<p><img class="equation" src="./figures/math-054.svg" alt="
+f'=f_0\,2^{n+h'+\tau}
+" style="width:7.2219999999999995em;height:1.306em"></p>
+<p>Only ordinary frequency transposition crosses the fixed octave boundaries by applying the final factor <img class="inline-equation" src="./figures/math-217.svg" alt="2^\tau" style="width:1.073em;height:0.7555em">.</p>
+<h3 id="section-41">8.3 Direct transformation in Advanced mode</h3>
+<p>Advanced mode specifies source and target four-variable states</p>
+<p><img class="equation" src="./figures/math-055.svg" alt="
+p_a=(V_a,\sigma_a,\tau_a,\iota_a),
+\qquad
+p_b=(V_b,\sigma_b,\tau_b,\iota_b)
+" style="width:20.8695em;height:1.131em"></p>
+<p>for a direct transformation.</p>
+<p>Within-octave cyclic transposition uses</p>
+<p><img class="equation" src="./figures/math-056.svg" alt="
+f'=f_0\,2^{n+T_{p_a\to p_b}(h)}
+" style="width:8.8905em;height:1.299em"></p>
+<p>as its frequency mapping.</p>
+<p>For ordinary frequency transposition, τ is taken outside the circular coordinate. First compute</p>
+<p><img class="equation" src="./figures/math-057.svg" alt="
+x_a=\log_2\frac{f}{f_0}-\tau_a,
+\qquad
+n=\lfloor x_a\rfloor,
+\qquad
+h=\{x_a\}
+" style="width:23.083em;height:2.57em"></p>
+<p>Then use the states with τ set to zero,</p>
+<p><img class="equation" src="./figures/math-058.svg" alt="
+\bar p_a=(V_a,\sigma_a,0,\iota_a),
+\qquad
+\bar p_b=(V_b,\sigma_b,0,\iota_b)
+" style="width:20.058em;height:1.131em"></p>
+<p>to obtain</p>
+<p><img class="equation" src="./figures/math-059.svg" alt="
+f'=f_0\,2^{\tau_b+n+T_{\bar p_a\to\bar p_b}(h)}
+" style="width:10.171em;height:1.299em"></p>
+<p>as the output frequency.</p>
+<p>Simple mode composes several basic mappings, whereas Advanced mode applies a single pair of four-variable states. It is not assumed that every multistep modal path in Simple mode can be replaced by one such parameter pair.</p>
+<hr>
+<h2 id="section-42">9. Transforming the audio spectrum</h2>
+<h3 id="section-43">9.1 Why MIDI is not an intermediate representation</h3>
+<p>One possible approach to changing keys or modes is to infer notes from audio, convert them to MIDI or a score, substitute notes, and resynthesize. This requires note recognition, source separation, performance estimation, and a new performance with another sound source.</p>
+<p>Tonal Morph instead moves the input's frequency components directly, without recognizing notes. Voices, instruments, reverberation, harmonics, inharmonic partials, and noise are all subject to the same mapping. Harmonic series and timbre therefore change too. This timbral change is both a side effect and part of Tonal Morph's distinctive sound.</p>
+<h3 id="section-44">9.2 STFT</h3>
+<p>Let the input waveform be <img class="inline-equation" src="./figures/math-185.svg" alt="x[\ell]" style="width:1.7475em;height:1.131em"> and use the periodic Hann window</p>
+<p><img class="equation" src="./figures/math-060.svg" alt="
+w[j]=\frac12-\frac12\cos\left(\frac{2\pi j}{N}\right),
+\qquad j=0,\ldots,N-1
+" style="width:23.2435em;height:2.714em"></p>
+<p>For frame index <img class="inline-equation" src="./figures/math-186.svg" alt="t" style="width:0.4085em;height:0.7205em"> and FFT bin <img class="inline-equation" src="./figures/math-187.svg" alt="k" style="width:0.5895em;height:0.7975em">, write the STFT as</p>
+<p><img class="equation" src="./figures/math-061.svg" alt="
+X[t,k]=\operatorname{STFT}_w(x)[t,k]
+" style="width:11.9265em;height:1.131em"></p>
+<p>and its amplitude as</p>
+<p><img class="equation" src="./figures/math-062.svg" alt="
+A[t,k]=|X[t,k]|
+" style="width:8.209em;height:1.131em"></p>
+<p>These define the frame-wise amplitude representation.</p>
+<p>The implementation defaults are</p>
+<p><img class="equation" src="./figures/math-063.svg" alt="
+N=8192,\qquad H=2048=N/4
+" style="width:15.961000000000002em;height:1.131em"></p>
+<p>for window length and hop size.</p>
+<h3 id="section-45">9.3 Inverse lookup from output positions</h3>
+<p>Let the forward frequency mapping be</p>
+<p><img class="equation" src="./figures/math-064.svg" alt="
+f_{\mathrm{out}}=\Phi(f_{\mathrm{in}})
+" style="width:6.3245em;height:1.131em"></p>
+<p>For the amplitude at output FFT-bin center frequency <img class="inline-equation" src="./figures/math-188.svg" alt="f_k" style="width:1.065em;height:1.0295em">, use the inverse mapping</p>
+<p><img class="equation" src="./figures/math-065.svg" alt="
+f_{\mathrm{src}}=\Phi^{-1}(f_k)
+" style="width:7.0185em;height:1.2825em"></p>
+<p>to locate the input position, then linearly interpolate its amplitude.</p>
+<p>Let the real-valued input bin position be</p>
+<p><img class="equation" src="./figures/math-066.svg" alt="
+b=\frac{Nf_{\mathrm{src}}}{f_s}
+" style="width:5.128em;height:2.57em"></p>
+<p>With <img class="inline-equation" src="./figures/math-189.svg" alt="j=\lfloor b\rfloor" style="width:3.4645em;height:1.131em"> and <img class="inline-equation" src="./figures/math-190.svg" alt="r=b-j" style="width:4.353em;height:1.016em">, the target amplitude is</p>
+<p><img class="equation" src="./figures/math-067.svg" alt="
+\widetilde A[t,k]
+=(1-r)A[t,j]+rA[t,j+1]
+" style="width:17.3765em;height:1.466em"></p>
+<p>This is linear interpolation between neighboring FFT bins.</p>
+<p>The key implementation decisions are:</p>
+<ul>
+<li>Remap amplitude, not power.</li>
+<li>Do not apply a Jacobian-based amplitude correction.</li>
+<li>Compose multistep mode mappings mathematically first.</li>
+<li>Retrieve the amplitude only once through the composed inverse map, rather than interpolating or resynthesizing at each step.</li>
+<li>Obtain output DC from input DC.</li>
+<li>Set amplitude to zero when the inverse lookup exceeds the input Nyquist frequency.</li>
+</ul>
+<p>Consequently, this is not an energy-preserving transformation. It is a musical mapping that places input amplitude values at output positions, rather than compensating amplitude density for stretching or compression of frequency intervals.</p>
+<h3 id="section-46">9.4 A spectrum that need not correspond to any waveform</h3>
+<p>An arbitrarily constructed STFT amplitude <img class="inline-equation" src="./figures/math-191.svg" alt="\widetilde A" style="width:0.8484999999999999em;height:1.1835em"> need not be exactly realizable by a real waveform. The modified STFT and modified STFT magnitude studied by Griffin and Lim likewise need not themselves be valid signal STFTs; the problem is to estimate a signal with a nearby STFT.</p>
+<p>Tonal Morph uses precisely this property: first design target amplitudes by musical rules, then iteratively find a waveform with a consistent STFT close to that target.</p>
+<p><img class="diagram" src="./figures/en-flow-2.svg" alt="Audio processing flow"><span class="caption">Conceptual diagram rendered from the manuscript Mermaid flow</span></p>
+<hr>
+<h2 id="section-47">10. Phase estimation and waveform reconstruction</h2>
+<h3 id="section-48">10.1 Griffin–Lim projection</h3>
+<p>Let the target amplitude be <img class="inline-equation" src="./figures/math-191.svg" alt="\widetilde A" style="width:0.8484999999999999em;height:1.1835em">. The projection that retains the current waveform <img class="inline-equation" src="./figures/math-192.svg" alt="x_r" style="width:1.1015em;height:0.6785em">'s STFT phase while replacing its amplitude by the target is</p>
+<p><img class="equation" src="./figures/math-068.svg" alt="
+P_A(x_r)
+=
+\operatorname{iSTFT}
+\left(
+\widetilde A\,
+e^{i\arg\operatorname{STFT}(x_r)}
+\right)
+" style="width:16.603em;height:2.035em"></p>
+<p>Griffin–Lim-family methods recover phase by alternating this amplitude constraint with projection onto consistent STFTs arising from waveforms.</p>
+<p>Initial phases use a fixed-seed pseudorandom generator. This supports deterministic results for the same input and settings; it does not guarantee bitwise agreement across browsers or implementations in other languages.</p>
+<h3 id="section-49">10.2 Updates in the current AGLA implementation</h3>
+<p>The application implements the two-inertial-sequence structure of Nenov et al.'s Accelerated Griffin–Lim Algorithm (AGLA) in the waveform domain. If <img class="inline-equation" src="./figures/math-193.svg" alt="P_A(x_r)" style="width:3.402em;height:1.131em"> is the projected waveform at that iteration and <img class="inline-equation" src="./figures/math-194.svg" alt="(t_r,d_r)" style="width:3.289em;height:1.131em"> are auxiliary sequences, the code updates them as follows:</p>
+<p><img class="equation" src="./figures/math-069.svg" alt="
+\widehat x_{r+1}=P_A(x_r)
+" style="width:7.0344999999999995em;height:1.233em"></p>
+<p><img class="equation" src="./figures/math-070.svg" alt="
+t_{r+1}=(1-\gamma)d_r+\gamma\widehat x_{r+1}
+" style="width:12.0005em;height:1.233em"></p>
+<p><img class="equation" src="./figures/math-071.svg" alt="
+\Delta_{r+1}=t_{r+1}-t_r
+" style="width:8.059em;height:1.045em"></p>
+<p><img class="equation" src="./figures/math-072.svg" alt="
+x_{r+1}=t_{r+1}+\alpha\Delta_{r+1}
+" style="width:10.044em;height:1.045em"></p>
+<p><img class="equation" src="./figures/math-073.svg" alt="
+d_{r+1}=t_{r+1}+\beta\Delta_{r+1}
+" style="width:9.9015em;height:1.045em"></p>
+<p>The coefficients are</p>
+<p><img class="equation" src="./figures/math-074.svg" alt="
+\alpha=0.95,\qquad
+\beta=1,\qquad
+\gamma=1.3
+" style="width:16.0575em;height:1.042em"></p>
+<p>The final output uses <img class="inline-equation" src="./figures/math-195.svg" alt="\widehat x" style="width:0.647em;height:0.9625em"> from the last amplitude projection and inverse STFT. The default iteration count is 24.</p>
+<p>These coefficients are experimental settings evaluated by listening in the current application. No claim is made that this coefficient tuple satisfies Nenov et al.'s sufficient convergence conditions. Accordingly, the application must not be described as having convergence guaranteed for these coefficients by the paper's theorem. The bundled tests check finite values, reproducibility, silence, multiple window lengths, and shared stereo scaling.</p>
+<h3 id="section-50">10.3 GLA and FGLA</h3>
+<p>Ordinary GLA and FGLA remain selectable for comparison.</p>
+<p>The FGLA acceleration coefficient displayed in the UI is</p>
+<p><img class="equation" src="./figures/math-200.svg" alt="
+m=0.99
+" style="width:4.513em;height:0.8459999999999999em"></p>
+<p>but its effective internal coefficient is</p>
+<p><img class="equation" src="./figures/math-076.svg" alt="
+\frac{m}{1+m}
+=\frac{0.99}{1.99}
+\approx0.497487
+" style="width:13.239499999999998em;height:2.387em"></p>
+<p>Reimplementations must distinguish the displayed value from the coefficient used in the update.</p>
+<h3 id="section-51">10.4 Inverse STFT and output</h3>
+<p>Each inverse-FFT frame is multiplied by the same Hann window and overlap-added. Each sample is normalized by the sum of squared window values.</p>
+<p>The input is zero-padded by half a window at the beginning. The end receives sufficient zero padding to align the frame count with the hop, and the final signal is cropped to the same sample count as the decoded input.</p>
+<p>Channels are reconstructed independently. Only when the global peak exceeds −1 dBFS is a common gain applied to all channels; the result is saved as 16-bit PCM WAV.</p>
+<p>This processing does not preserve the original left/right phase relationships. Channel count is maintained, but preservation of the original stereo image is not claimed. It uses the sample rate after browser decoding, which need not always match the sample rate recorded in the source file container.</p>
+<hr>
+<h2 id="section-52">11. Current application interaction model</h2>
+<h3 id="section-53">11.1 Simple view</h3>
+<p>Simple mode lets users choose musically meaningful operations without entering the numerical deformation parameters directly.</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Octave Reference (Tonic)</td>
+<td>A4 tuning, reference note, cents offset</td>
+</tr>
+<tr>
+<td>Mode</td>
+<td>Source and target modes, selected from seven modes</td>
+</tr>
+<tr>
+<td>Transposition target</td>
+<td>Note, cents offset, within-octave cyclic or ordinary frequency transposition</td>
+</tr>
+<tr>
+<td>Negative harmony</td>
+<td>Change σ from +1 to −1</td>
+</tr>
+<tr>
+<td>Reconstruction</td>
+<td>AGLA, FGLA, GLA, window length, hop size, iteration count</td>
+</tr>
+</tbody>
+</table>
+<p>The mode path compares forward and reverse distances on the seven-cycle and chooses the shorter. Identical modes give the identity map. Reflection and transposition follow the mode map; amplitude remapping and phase estimation each run only once.</p>
+<h3 id="section-54">11.2 Advanced view</h3>
+<p>Advanced mode directly specifies the source and target values of</p>
+<p><img class="equation" src="./figures/math-077.svg" alt="
+V,\ \sigma,\ \tau,\ \iota
+" style="width:4.8585em;height:0.992em"></p>
+<p>It explores a continuous musical space not limited to existing key or mode names.</p>
+<p>The direct transformation is not surjective onto all possible <img class="inline-equation" src="./figures/math-196.svg" alt="n" style="width:0.6785em;height:0.5125em">-note chord sets. It explores a structured family of mappings generated by a few parameters. A distinctive feature is that this space includes ordinary logarithmic pitch class, just-intonation-like <img class="inline-equation" src="./figures/math-219.svg" alt="M,m" style="width:2.685em;height:0.992em"> coordinates, major/minor and Phrygian transformations, reflection, and transposition.</p>
+<h3 id="section-55">11.3 Graph</h3>
+<p>The before/after graphs show a pitch-class distribution derived from the full-recording FFT amplitudes and a <strong>prediction</strong> of their remapping under the current transformation. They are not a reanalysis of the output audio generated by AGLA.</p>
+<p>The all-octave average gives equal weight to each octave's amplitude at the same pitch-class position. Single-octave display uses only the selected frequency interval beginning at A. Left and right channel amplitudes are averaged so that opposite phases do not cancel.</p>
+<p>Gaussian smoothing affects only the graph display, not audio transformation or scale-reference markers.</p>
+<h3 id="section-56">11.4 Boundary-amplitude search</h3>
+<p>Combining reflection with within-octave cyclic transposition produces wrapping at fixed octave boundaries. The helper evaluates full-recording FFT amplitudes at input frequencies inverse-mapped from positions within 10 cents on either side of each boundary. It finds target positions with low average amplitude, or high amplitude for comparison.</p>
+<p>This does not directly optimize frame-wise STFT amplitudes or actual beating. It proposes candidates from the full-recording FFT and does not guarantee the perceptual result after reconstruction.</p>
+<hr>
+<h2 id="section-57">12. Validation results</h2>
+<h3 id="section-58">12.1 Automated tests</h3>
+<p>All 14 bundled Node.js test files passed for the version examined on December 12, 2026.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Main checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>morph</td>
+<td>19,026 inverse-map cases, circular error, original Negallel compatibility, V=±16</td>
+</tr>
+<tr>
+<td>mode</td>
+<td>49 mode pairs, shortest paths, fixed octaves, forward/inverse maps, reflection and both transposition methods</td>
+</tr>
+<tr>
+<td>simple controls</td>
+<td>3,456 combinations, scale sets, tuning, finite bins</td>
+</tr>
+<tr>
+<td>natural</td>
+<td>Octave crossings, signed τ, peak frequencies</td>
+</tr>
+<tr>
+<td>AGLA</td>
+<td>Four window lengths, determinism, finite values, silence, hop ranges, WAV</td>
+</tr>
+<tr>
+<td>FGLA</td>
+<td>First iteration, determinism, finite values, silence, four window lengths</td>
+</tr>
+<tr>
+<td>FFT / GLA</td>
+<td>FFT round trip, 64 iterations, short inputs, common stereo gain</td>
+</tr>
+<tr>
+<td>graph</td>
+<td>Identity map, octave display, averaging, transposition, logarithmic display</td>
+</tr>
+<tr>
+<td>spectrum</td>
+<td>Full-recording FFT versus independent DFT; no cancellation of opposite-phase stereo</td>
+</tr>
+<tr>
+<td>boundary</td>
+<td>Known valleys/peaks, all mapping directions, round-trip conversion, silent/flat inputs</td>
+</tr>
+<tr>
+<td>input</td>
+<td>Numeric ranges, note spellings, ordinary frequency transposition input rules</td>
+</tr>
+</tbody>
+</table>
+<p>The maximum observed circular error in forward/inverse morph-coordinate mapping was</p>
+<p><img class="equation" src="./figures/math-078.svg" alt="
+4.4408920985\times10^{-16}
+" style="width:10.5665em;height:1.025em"></p>
+<p>which is at the scale of double-precision floating-point rounding error.</p>
+<h3 id="section-59">12.2 Mode accuracy</h3>
+<p>Across all 42 shortest-path directions used by the application, maximum RMSE was approximately 2.501 cents and maximum single-note error approximately 6.258 cents, as above. Tests cover path lengths, inverses, fixed octaves, reflection, and both transposition methods for all 49 pairs including identity pairs.</p>
+<h3 id="section-60">12.3 Audio output check</h3>
+<p>A development smoke test applied multistep mode mappings to stereo audio and confirmed finite WAV output with 24 AGLA iterations. That check used a window length of 4096, distinct from the current default of 8192.</p>
+<p>This checks successful audio-file generation. It is not a listening experiment guaranteeing audio quality or mode perception in all 42 directions.</p>
+<h3 id="section-61">12.4 The author's listening observations</h3>
+<p>The author observed the following in multiple pieces, including major- and minor-key music:</p>
+<ul>
+<li>Changing only (V,ι) can evoke parallel major/minor or Phrygian relationships while retaining the original temporal structure.</li>
+<li>Transformations using τ can produce clearly perceived transposition.</li>
+<li>Circular reflection using σ and τ can produce the same kind of negative-harmony audio as the original Negallel application.</li>
+<li>Cyclic mode transformations can audibly change musical character in ways distinct from simple pitch shifting.</li>
+<li>In multiple tested examples, transformed audio remained recognizable as the original piece and musically coherent.</li>
+</ul>
+<p>This perceptual musical effect is central to the method's utility. Its strength need not be the same for every piece: tonic, chord progression, melodic emphasis, timbre, percussion, and recording density all affect the result. Future listening experiments should separately evaluate target perception, naturalness, resemblance to the original, and musical interest, rather than relying only on scale-point error.</p>
+<hr>
+<h2 id="section-62">13. Significance and core contribution</h2>
+<h3 id="section-63">13.1 Applying music theory directly to audio</h3>
+<p>The method applies continuous pitch-class mappings directly to spectra rather than MIDI or transcription results. It therefore also applies to complex musical audio for which note sequences cannot be obtained.</p>
+<h3 id="section-64">13.2 From just-intonation-like coordinates to general coordinates</h3>
+<p>The exponential coordinates are not based on assuming an arbitrary deformation function first. The starting point is the musical observation that equal divisions of <img class="inline-equation" src="./figures/math-219.svg" alt="M,m" style="width:2.685em;height:0.992em"> produce low-order rational chords. These coordinates and conventional logarithmic pitch class <img class="inline-equation" src="./figures/math-208.svg" alt="h" style="width:0.6515em;height:0.7975em"> are unified as</p>
+<p><img class="equation" src="./figures/math-079.svg" alt="
+X_{+1},\ X_0,\ X_{-1}
+" style="width:7.108em;height:1.008em"></p>
+<p>within one function family.</p>
+<h3 id="section-65">13.3 A few mappings connect seven modes</h3>
+<p>Composing the two accurate Ionian↔Aeolian and Ionian↔Phrygian mappings with local reference shifts creates a closed cycle joining all seven modes. Crucially, this is not the result of independently interpolating every mode pair.</p>
+<h3 id="section-66">13.4 A transformation space beyond existing music-theory labels</h3>
+<p>The continuous parameters in Advanced mode also include regions that do not match existing mode or chord names. Such regions need not be musically incoherent. The possibility of perceptually natural transformations not yet named by existing theory makes Tonal Morph an exploratory musical instrument.</p>
+<h3 id="section-67">13.5 Relationship to prior work</h3>
+<p>This research connects to established concepts including:</p>
+<ul>
+<li>Octave repetition and circular pitch-chroma representations</li>
+<li>Modification of STFT amplitudes</li>
+<li>Phase recovery by Griffin–Lim, FGLA, and AGLA</li>
+<li>Transposition, modes, and reflection of pitch-class sets</li>
+</ul>
+<p>The core proposal is the integrated use of exponentially parameterized continuous pitch-class coordinates, a seven-mode cycle arising from two basic mappings, and direct amplitude remapping for audio. A comprehensive prior-art review has not established a “world first”; appropriate claims are “the method proposed here” and “to the author's knowledge.”</p>
+<hr>
+<h2 id="section-68">14. Scope of interpretation</h2>
+<p>The following distinctions clarify the method's scope.</p>
+<ol>
+<li>
+<p><strong>It does not exactly reproduce a rearrangement.</strong><br>
+It differs from a musician performing the piece in another mode: one frequency mapping is applied to the original audio.</p>
+</li>
+<li>
+<p><strong>It does not recognize notes.</strong><br>
+Chords and melodies are not extracted and processed separately. In principle, all components, including percussion, undergo the transformation.</p>
+</li>
+<li>
+<p><strong>Harmonic structure and timbre change.</strong><br>
+A fundamental and its overtones are not guaranteed to remain an integer harmonic series after transformation.</p>
+</li>
+<li>
+<p><strong>Energy preservation is not the objective.</strong><br>
+Amplitude values are retrieved according to the musical map without a Jacobian correction.</p>
+</li>
+<li>
+<p><strong>Phase and the stereo image are not preserved.</strong><br>
+Phase is re-estimated, and left and right channels are processed independently.</p>
+</li>
+<li>
+<p><strong>Numerical scale accuracy and perception are distinct.</strong><br>
+A few cents of error do not ensure a clear musical character; conversely, strong modal impressions can occur despite numerical errors.</p>
+</li>
+</ol>
+<p>These points describe specification boundaries: which properties are retained and which are deliberately transformed. They are not a list of conditions under which Tonal Morph has failed.</p>
+<hr>
+<h2 id="section-69">15. Current specification for reproducibility</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Current value or rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Window</td>
+<td>Periodic Hann</td>
+</tr>
+<tr>
+<td>Default window length</td>
+<td>8192</td>
+</tr>
+<tr>
+<td>Default hop size</td>
+<td>2048, one quarter of the window length</td>
+</tr>
+<tr>
+<td>Default phase estimation</td>
+<td>AGLA</td>
+</tr>
+<tr>
+<td>Default iterations</td>
+<td>24</td>
+</tr>
+<tr>
+<td>AGLA coefficients</td>
+<td>α=0.95, β=1, γ=1.3</td>
+</tr>
+<tr>
+<td>FGLA UI value</td>
+<td><img class="inline-equation" src="./figures/math-200.svg" alt="m=0.99" style="width:4.513em;height:0.8459999999999999em"></td>
+</tr>
+<tr>
+<td>Internal FGLA coefficient</td>
+<td>(m/(1+m))</td>
+</tr>
+<tr>
+<td>Initial phase</td>
+<td>Fixed-seed pseudorandom phases</td>
+</tr>
+<tr>
+<td>Amplitude interpolation</td>
+<td>Linear interpolation between FFT bins</td>
+</tr>
+<tr>
+<td>Jacobian correction</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Channels</td>
+<td>Independent reconstruction, shared output gain</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>16-bit PCM WAV</td>
+</tr>
+<tr>
+<td>Output length</td>
+<td>Same sample count as browser-decoded input</td>
+</tr>
+<tr>
+<td>Peak handling</td>
+<td>Shared attenuation across channels only above −1 dBFS</td>
+</tr>
+<tr>
+<td>Filename</td>
+<td>Append <code>_morphed.wav</code> to the source stem</td>
+</tr>
+</tbody>
+</table>
+<p>For each public version, record:</p>
+<ul>
+<li>Application version</li>
+<li>Report version</li>
+<li>Git commit ID</li>
+<li>Publication date</li>
+<li>SHA-256 of the ZIP and PDF</li>
+<li>Automated test results</li>
+<li>Input settings used in listening examples</li>
+</ul>
+<p>The main prototype files examined for this report have the following hashes. Hashes of current distribution artifacts are in the bundled SHA256SUMS.txt.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>morph.js</code></td>
+<td><code>b6cc3b4c38f75083b850da47949da7a5f60379446261ae7b64500f0743d7594f</code></td>
+</tr>
+<tr>
+<td><code>simple-morph.js</code></td>
+<td><code>6afb7e8ff6b4dcbdbb74f155c4611561cd8f35ee3d17e41190196316807297ef</code></td>
+</tr>
+<tr>
+<td><code>dsp.js</code></td>
+<td><code>a8ca9b0c3670fa729c1cc9fec0899c163c5e78603844207060784e91d164afc4</code></td>
+</tr>
+<tr>
+<td><code>worker-II.js</code></td>
+<td><code>e2dd4ebcfec6bafcf3a0a87952236bdf6ae91f71f857805eed790109e9ead70a</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="section-70">16. Minimal implementation pseudocode</h2>
+<h3 id="section-71">16.1 Morph coordinates</h3>
+<pre><code class="language-js">function frac(x) {
+  return x - Math.floor(x);
+}
+
+function X(V, x) {
+  if (V === 0) return x;
+  return Math.expm1(V * Math.LN2 * x) /
+         Math.expm1(V * Math.LN2);
+}
+
+function inverseX(V, y) {
+  if (V === 0) return y;
+  return Math.log1p(Math.expm1(V * Math.LN2) * y) /
+         (V * Math.LN2);
+}
+
+function L(u, p) {
+  const a = u - p.iota;
+  const n = Math.floor(a);
+  return n + X(p.V, a - n);
+}
+
+function Q(y, p) {
+  const n = Math.floor(y);
+  return p.iota + n + inverseX(p.V, y - n);
+}
+
+function coordinate(h, p) {
+  const u = frac(p.sigma * (h - p.tau));
+  return L(u, p) - L(0, p);
+}
+
+function inverseCoordinate(z, p) {
+  return frac(
+    p.tau + p.sigma * Q(L(0, p) + z, p)
+  );
+}
+
+function morph(h, before, after) {
+  return inverseCoordinate(coordinate(h, before), after);
+}
+</code></pre>
+<h3 id="section-72">16.2 Shortest mode paths</h3>
+<pre><code class="language-js">const starModes = [
+  &quot;ionian&quot;,
+  &quot;phrygian&quot;,
+  &quot;mixolydian&quot;,
+  &quot;locrian&quot;,
+  &quot;dorian&quot;,
+  &quot;lydian&quot;,
+  &quot;aeolian&quot;
+];
+
+const forwardEdges = [
+  { op: &quot;P&quot;,    ref: 0  },
+  { op: &quot;Ainv&quot;, ref: 5  },
+  { op: &quot;P&quot;,    ref: 5  },
+  { op: &quot;Ainv&quot;, ref: 10 },
+  { op: &quot;Ainv&quot;, ref: 7  },
+  { op: &quot;P&quot;,    ref: 7  },
+  { op: &quot;Ainv&quot;, ref: 0  }
+];
+</code></pre>
+<p>For any pair of modes, calculate forward and reverse distances on the seven-cycle and compose at most three edges in the shorter direction. At each edge's local reference <img class="inline-equation" src="./figures/math-201.svg" alt="r=\mathrm{ref}/12" style="width:5.082em;height:1.131em">, apply</p>
+<pre><code class="language-js">h = frac(r + transform(frac(h - r)));
+</code></pre>
+<p>When returning to actual frequency, retain the integer octave number obtained from the original fixed reference.</p>
+<hr>
+<h2 id="section-73">17. Future research</h2>
+<p>Future research aims to turn the musical effects already obtained into a more explainable and reproducible technique, rather than merely seeking shortcomings to question the method's value.</p>
+<h3 id="section-74">17.1 Theory</h3>
+<ul>
+<li>Analyze why <img class="inline-equation" src="./figures/math-220.svg" alt="A,P" style="width:2.201em;height:1.0295em"> have high-accuracy solutions with few parameters.</li>
+<li>Explain why <img class="inline-equation" src="./figures/math-203.svg" alt="P" style="width:0.8495000000000001em;height:0.7725em"> and re-referenced <img class="inline-equation" src="./figures/math-204.svg" alt="A^{-1}" style="width:1.9645em;height:0.9435em"> close a seven-step cycle.</li>
+<li>Study conditions under which the full seven-step composition approaches the identity.</li>
+<li>Examine the same structure in non-12-EDO temperaments, just intonation, and microtonality.</li>
+<li>Explore perceptually natural coordinate regions without established names.</li>
+</ul>
+<h3 id="section-75">17.2 Audio processing</h3>
+<ul>
+<li>Systematically compare AGLA coefficients, window lengths, hop sizes, and iteration counts.</li>
+<li>Reanalyze output audio to measure differences between target and realized amplitudes.</li>
+<li>Examine suitability for percussion, voice, bass, reverberation, and other components.</li>
+<li>Investigate reconstruction that takes stereo phase relationships into account.</li>
+<li>Optimize boundary discontinuities using time-frequency distributions rather than only the full-recording FFT.</li>
+</ul>
+<h3 id="section-76">17.3 Perceptual evaluation</h3>
+<ul>
+<li>Target-mode identification rate</li>
+<li>Resemblance to the original piece</li>
+<li>Audio naturalness</li>
+<li>Musical interest</li>
+<li>Comparison with conventional arrangements, MIDI reperformance, and simple pitch shifting</li>
+</ul>
+<p>Evaluate these separately. In particular, correctly identifying a mode and having an interesting musical experience are not the same criterion.</p>
+<hr>
+<h2 id="section-77">18. Figure-production specification</h2>
+<p>The following figures are recommended for public editions. This is a production plan, not a claim that all seven figures are already included.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Figure</th>
+<th>Content</th>
+<th>Plotting requirements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>Continuous pitch-class circle</td>
+<td><img class="inline-equation" src="./figures/math-205.svg" alt="h=0" style="width:2.7255em;height:0.8779999999999999em"> to 1, with 12-EDO note labels</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>Family of <img class="inline-equation" src="./figures/math-206.svg" alt="X_V" style="width:1.6454999999999997em;height:0.96em"> curves</td>
+<td><img class="inline-equation" src="./figures/math-207.svg" alt="V=-4,-1,0,1,4" style="width:8.979em;height:0.992em">; horizontal axis <img class="inline-equation" src="./figures/math-208.svg" alt="h" style="width:0.6515em;height:0.7975em">, vertical axis <img class="inline-equation" src="./figures/math-209.svg" alt="X_V(h)" style="width:3.1775em;height:1.131em"></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>Comparison of <img class="inline-equation" src="./figures/math-210.svg" alt="M,h,m" style="width:3.8395em;height:1.0045em"></td>
+<td>Emphasize <img class="inline-equation" src="./figures/math-211.svg" alt="V=1,0,-1" style="width:5.9615em;height:0.992em"> and mark thirds and quarters</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>Density shift with ι</td>
+<td>Hold <img class="inline-equation" src="./figures/math-216.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em"> fixed and set ι to 0, 1/4, 1/2</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>Heptagram-shaped mode cycle</td>
+<td>Show seven modes, <img class="inline-equation" src="./figures/math-220.svg" alt="A,P" style="width:2.201em;height:1.0295em"> on edges, and local references</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>Audio-processing flow</td>
+<td>STFT, inverse map, amplitude interpolation, AGLA, WAV</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td>Transformation examples</td>
+<td>Overlay source and target positions on the same circle or horizontal axis</td>
+</tr>
+</tbody>
+</table>
+<p>Figure 2 should show that monotonicity holds even for extreme <img class="inline-equation" src="./figures/math-216.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em">. Figure 3 should center on the discovery that equal coordinate divisions produce rational frequency ratios. Figure 5 should show this method's cycle rather than the conventional order of church modes.</p>
+<hr>
+<h2 id="section-78">19. Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning in this report</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Continuous pitch class</td>
+<td>Fractional part of logarithmic frequency, <img class="inline-equation" src="./figures/math-215.svg" alt="h=\{\log_2(f/f_0)\}" style="width:8.347em;height:1.131em"></td>
+</tr>
+<tr>
+<td>Pitch-class circle</td>
+<td>Continuous pitch-class space identifying 0 and 1</td>
+</tr>
+<tr>
+<td>Morph coordinate</td>
+<td>Exponential morph coordinate specified by (V,σ,τ,ι)</td>
+</tr>
+<tr>
+<td>Harmonic Value</td>
+<td><img class="inline-equation" src="./figures/math-216.svg" alt="V" style="width:0.8699999999999999em;height:0.7975em">, controlling exponential density</td>
+</tr>
+<tr>
+<td>Inversion parameter</td>
+<td>ι, the joining position of exponential density</td>
+</tr>
+<tr>
+<td>Tonal position / transposition amount</td>
+<td>τ, rotation on the pitch-class circle</td>
+</tr>
+<tr>
+<td>Reflection</td>
+<td>σ=-1, reversal of the circle's orientation</td>
+</tr>
+<tr>
+<td>Within-octave cyclic transposition</td>
+<td>A lift that wraps between endpoints of a fixed octave interval</td>
+</tr>
+<tr>
+<td>Ordinary frequency transposition</td>
+<td>A lift multiplying actual frequencies by <img class="inline-equation" src="./figures/math-217.svg" alt="2^\tau" style="width:1.073em;height:0.7555em"></td>
+</tr>
+<tr>
+<td>Cyclic mode transformation</td>
+<td>Seven-mode transformation composing <img class="inline-equation" src="./figures/math-220.svg" alt="A,P" style="width:2.201em;height:1.0295em"> and inverses with local reference shifts</td>
+</tr>
+<tr>
+<td>Perceptual approximation</td>
+<td>Audio evoking the target musical character, rather than exactly reproducing an arrangement</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="section-79">20. References</h2>
+<ol>
+<li>Roger N. Shepard, “Circularity in Judgments of Relative Pitch,” <em>The Journal of the Acoustical Society of America</em>, vol. 36, no. 12, pp. 2346–2353, 1964. DOI: <a href="https://doi.org/10.1121/1.1919362">10.1121/1.1919362</a></li>
+<li>Daniel W. Griffin and Jae S. Lim, “Signal Estimation from Modified Short-Time Fourier Transform,” <em>IEEE Transactions on Acoustics, Speech, and Signal Processing</em>, vol. 32, no. 2, pp. 236–243, 1984. DOI: <a href="https://doi.org/10.1109/TASSP.1984.1164317">10.1109/TASSP.1984.1164317</a></li>
+<li>Nathanaël Perraudin, Péter Balázs, and Peter L. Søndergaard, “A Fast Griffin–Lim Algorithm,” <em>2013 IEEE Workshop on Applications of Signal Processing to Audio and Acoustics</em>, pp. 1–4, 2013. DOI: <a href="https://doi.org/10.1109/WASPAA.2013.6701851">10.1109/WASPAA.2013.6701851</a></li>
+<li>Rossen Nenov, Dang-Khoa Nguyen, Peter Balazs, and Radu Ioan Bot, “Accelerated Griffin-Lim Algorithm: A Fast and Provably Converging Numerical Method for Phase Retrieval,” 2023. <a href="https://arxiv.org/abs/2306.12504">arXiv:2306.12504</a></li>
+</ol>
+<hr>
+<h2 id="section-80">21. Recommended citation</h2>
+<p>Use the following citation, also provided in the application's <code>CITATION.cff</code>. The English edition corresponds to Japanese version 0.1.0.</p>
+<pre><code class="language-text">Wooly. Tonal Morph: Audio Transformation for Transposition, Modes,
+and Negative Harmony Using Parameterized Exponential Pitch-Class
+Coordinates. Version 0.1.0, English edition, 2026.
+</code></pre>
+<p>Web edition: <a href="https://uriop-dogg.github.io/wooly/tonal-morph/theory/en.html">https://uriop-dogg.github.io/wooly/tonal-morph/theory/en.html</a></p>
+<hr>
+<h2 id="section-81">22. Revision history</h2>
+<h3 id="section-82">0.1.0 — December 12, 2026</h3>
+<ul>
+<li>Organized continuous pitch class, <img class="inline-equation" src="./figures/math-219.svg" alt="M,m" style="width:2.685em;height:0.992em">, and exponential morph coordinates into a unified derivation.</li>
+<li>Specified the four variables (V,σ,τ,ι) and inverse mapping.</li>
+<li>Defined negative harmony as general pitch-class-circle reflection.</li>
+<li>Integrated the basic mappings <img class="inline-equation" src="./figures/math-220.svg" alt="A,P" style="width:2.201em;height:1.0295em"> with the heptagram-shaped mode cycle.</li>
+<li>Specified fixed octave intervals and the two transposition methods.</li>
+<li>Documented STFT amplitude remapping, linear interpolation, and absence of Jacobian correction.</li>
+<li>Documented GLA, FGLA, and the current AGLA settings.</li>
+<li>Recorded application test results and distribution hashes.</li>
+<li>Defined perceptual approximation as the research objective and evaluation concept.</li>
+<li>Distinguished reference-relative cents from nearest-12-EDO-note deviation following pre-publication review.</li>
+<li>Distinguished circle continuity from actual-frequency boundary discontinuities under the fixed-octave-number rule.</li>
+<li>Confirmed MIT for code and CC BY 4.0 for the report and original figures.</li>
+</ul>
+<hr>
+<h2 id="section-83">Appendix A: Definition of scale error</h2>
+<p>Let the transformed seven-note set be <img class="inline-equation" src="./figures/math-221.svg" alt="Y=\{y_k\}" style="width:4.568em;height:1.131em"> and the target mode be <img class="inline-equation" src="./figures/math-222.svg" alt="S=\{s_k\}" style="width:4.4105em;height:1.131em">. Define signed circular distance in cents as</p>
+<p><img class="equation" src="./figures/math-080.svg" alt="
+d(a,b)=1200\left(\{a-b+1/2\}-1/2\right)
+" style="width:17.652em;height:1.131em"></p>
+<p>This gives the shortest signed circular displacement.</p>
+<p>Among the seven cyclic correspondences that preserve pitch order, choose the one minimizing squared error. RMSE is</p>
+<p><img class="equation" src="./figures/math-081.svg" alt="
+\operatorname{RMSE}(Y,S)
+=
+\sqrt{
+\frac17\sum_{k=0}^{6}d(y_k,s_k)^2
+}
+" style="width:16.5935em;height:4.1405em"></p>
+<p>for that correspondence.</p>
+<p>This evaluates accuracy at seven discrete pitch positions. Deformation between scale points, STFT amplitude agreement, reconstruction quality, and perceived mode are separate evaluation targets.</p>
+<hr>
+<h2 id="section-84">Appendix B: Eleven directions benefiting from a longer accuracy-prioritized path</h2>
+<table>
+<thead>
+<tr>
+<th>Transformation</th>
+<th style="text-align:right">Shortest steps</th>
+<th style="text-align:right">Accuracy-prioritized steps</th>
+<th style="text-align:right">Shortest-path RMSE</th>
+<th style="text-align:right">Accuracy-prioritized RMSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mixolydian → Dorian</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1.012</td>
+<td style="text-align:right">0.746</td>
+</tr>
+<tr>
+<td>Mixolydian → Lydian</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1.795</td>
+<td style="text-align:right">0.900</td>
+</tr>
+<tr>
+<td>Locrian → Dorian</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">1.377</td>
+<td style="text-align:right">0.829</td>
+</tr>
+<tr>
+<td>Locrian → Lydian</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1.658</td>
+<td style="text-align:right">0.581</td>
+</tr>
+<tr>
+<td>Locrian → Aeolian</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1.449</td>
+<td style="text-align:right">1.040</td>
+</tr>
+<tr>
+<td>Dorian → Locrian</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0.707</td>
+<td style="text-align:right">0.671</td>
+</tr>
+<tr>
+<td>Dorian → Lydian</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">1.377</td>
+<td style="text-align:right">0.387</td>
+</tr>
+<tr>
+<td>Lydian → Mixolydian</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">2.501</td>
+<td style="text-align:right">1.286</td>
+</tr>
+<tr>
+<td>Lydian → Locrian</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1.818</td>
+<td style="text-align:right">0.597</td>
+</tr>
+<tr>
+<td>Lydian → Dorian</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0.707</td>
+<td style="text-align:right">0.618</td>
+</tr>
+<tr>
+<td>Aeolian → Locrian</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">1.728</td>
+<td style="text-align:right">0.814</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="section-85">Appendix C: Publication information</h2>
+<ul>
+<li>Publication date: December 12, 2026</li>
+<li>Application and report version: 0.1.0</li>
+<li>Repository: https://github.com/uriop-dogg/wooly</li>
+<li>Application: https://uriop-dogg.github.io/wooly/tonal-morph/</li>
+<li>Source code: MIT License</li>
+<li>Report and original figures by Wooly: CC BY 4.0</li>
+<li>Reports and application are available in Japanese and English. This English report corresponds to Japanese version 0.1.0.</li>
+</ul>
+<p>To avoid self-reference, each PDF's SHA-256 is recorded in the bundled SHA256SUMS.txt and the publication-information page. The source commit of a fixed distribution is recorded by its GitHub tag and Release. No Release or DOI has been created at the time of this edition.</p>
+</article><nav><a href="../en.html">App</a><a href="../tutorial-en.html">Tutorial</a><a href="../help-en.html">Technical Guide</a><a href="./index.html" lang="ja">日本語</a><a href="./Tonal_Morph_Theory_and_Technical_Report_EN.pdf">PDF</a><a href="https://github.com/uriop-dogg/wooly/blob/main/tonal-morph/theory/Tonal_Morph_Theory_and_Technical_Report_EN.md">Markdown</a><a href="../licenses.html">Licenses</a><a href="https://x.com/Woolymusicurimp">Wooly on X</a></nav></main></body></html>
