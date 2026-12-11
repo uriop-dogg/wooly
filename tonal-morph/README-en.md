@@ -4,7 +4,7 @@
 
 Load an audio file, transform its tonal character, and compare the original and converted audio. No installation or account is required.
 
-**[Open the app](https://uriop-dogg.github.io/wooly/tonal-morph/en.html)** · [日本語アプリ](https://uriop-dogg.github.io/wooly/tonal-morph/) · [日本語README](README.md)
+**[Open the app](https://uriop-dogg.github.io/wooly/tonal-morph/en.html)** · [日本語README](README.md)
 
 Version **0.1.0** · Published **December 12, 2026** · Author **Wooly**
 
@@ -12,11 +12,9 @@ Version **0.1.0** · Published **December 12, 2026** · Author **Wooly**
 
 Start with the illustrated tutorial. You choose which tonic and mode to treat the source piece as belonging to; the app does not detect them automatically.
 
-| English | 日本語 |
-|---|---|
-| [Tutorial](https://uriop-dogg.github.io/wooly/tonal-morph/tutorial-en.html) | [チュートリアル](https://uriop-dogg.github.io/wooly/tonal-morph/tutorial.html) |
-| [Technical Guide](https://uriop-dogg.github.io/wooly/tonal-morph/help-en.html) | [技術ガイド](https://uriop-dogg.github.io/wooly/tonal-morph/help.html) |
-| [Theory Report](https://uriop-dogg.github.io/wooly/tonal-morph/theory/en.html) | [理論報告書](https://uriop-dogg.github.io/wooly/tonal-morph/theory/index.html) |
+- [Tutorial](https://uriop-dogg.github.io/wooly/tonal-morph/tutorial-en.html)
+- [Technical Guide](https://uriop-dogg.github.io/wooly/tonal-morph/help-en.html)
+- [Theory Report](https://uriop-dogg.github.io/wooly/tonal-morph/theory/en.html)
 
 ## Quick start
 
@@ -43,7 +41,6 @@ Tonal Morph aims at perceptual approximation: audio that evokes a changed tonal 
 Both editions correspond to report version 0.1.0:
 
 - [English Web report](https://uriop-dogg.github.io/wooly/tonal-morph/theory/en.html), [PDF](https://uriop-dogg.github.io/wooly/tonal-morph/theory/Tonal_Morph_Theory_and_Technical_Report_EN.pdf), [Markdown](theory/Tonal_Morph_Theory_and_Technical_Report_EN.md)
-- [Japanese Web report](https://uriop-dogg.github.io/wooly/tonal-morph/theory/index.html), [PDF](https://uriop-dogg.github.io/wooly/tonal-morph/theory/Tonal_Morph_Theory_and_Technical_Report_JA.pdf)
 - [Version and publication information](https://uriop-dogg.github.io/wooly/tonal-morph/release-info.html)
 
 Wooly. *Tonal Morph: Audio Transformation for Transposition, Modes, and Negative Harmony Using Parameterized Exponential Pitch-Class Coordinates*. Version 0.1.0, 2026-12-12. English edition corresponding to the Japanese report.

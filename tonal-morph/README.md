@@ -4,7 +4,7 @@
 
 Tonal Morphは、音声ファイルを読み込み、転調・モード変更・ネガティブハーモニーによる曲調の変化を聴き比べられるWebアプリです。インストールやアカウント登録は不要です。
 
-**[アプリを使う](https://uriop-dogg.github.io/wooly/tonal-morph/)** · [English](https://uriop-dogg.github.io/wooly/tonal-morph/en.html)
+**[アプリを使う](https://uriop-dogg.github.io/wooly/tonal-morph/)**
 
 Version **0.1.0** · 公開日 **2026年12月12日** · 作者 **Wooly**
 
@@ -14,11 +14,9 @@ Version **0.1.0** · 公開日 **2026年12月12日** · 作者 **Wooly**
 
 初めての方はチュートリアルから、詳しい設定は技術ガイドからお読みください。主音とモードは利用者が指定します。自動判定は行いません。
 
-| 日本語 | English |
-|---|---|
-| [チュートリアル](https://uriop-dogg.github.io/wooly/tonal-morph/tutorial.html) | [Tutorial](https://uriop-dogg.github.io/wooly/tonal-morph/tutorial-en.html) |
-| [技術ガイド](https://uriop-dogg.github.io/wooly/tonal-morph/help.html) | [Technical Guide](https://uriop-dogg.github.io/wooly/tonal-morph/help-en.html) |
-| [理論報告書](https://uriop-dogg.github.io/wooly/tonal-morph/theory/index.html) | [Theory Report](https://uriop-dogg.github.io/wooly/tonal-morph/theory/en.html) |
+- [チュートリアル](https://uriop-dogg.github.io/wooly/tonal-morph/tutorial.html)
+- [技術ガイド](https://uriop-dogg.github.io/wooly/tonal-morph/help.html)
+- [理論報告書](https://uriop-dogg.github.io/wooly/tonal-morph/theory/index.html)
 
 ## 基本的な使い方
 
@@ -49,7 +47,7 @@ Version **0.1.0** · 公開日 **2026年12月12日** · 作者 **Wooly**
 - [Markdown原本](theory/Tonal_Morph_Theory_and_Technical_Report_JA.md)
 - [版・公開情報](https://uriop-dogg.github.io/wooly/tonal-morph/release-info.html)
 
-報告書は日本語版・英語版とも0.1.0です。[英語PDF](https://uriop-dogg.github.io/wooly/tonal-morph/theory/Tonal_Morph_Theory_and_Technical_Report_EN.pdf)と[英語Markdown](theory/Tonal_Morph_Theory_and_Technical_Report_EN.md)も用意しています。英語版アプリも同じ計算処理を使用します。
+報告書の版は0.1.0です。
 
 ## 引用
 

@@ -70,4 +70,3 @@ footer{justify-content:flex-end}footer nav{flex-wrap:wrap;row-gap:8px}
 
 .docs-nav{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px 0;border-bottom:2px solid #111;margin-bottom:18px}
 
-.other-docs{font-size:12px;margin-top:8px}.other-docs summary{cursor:pointer}.other-docs nav{justify-content:center;gap:14px;margin:8px 0}
